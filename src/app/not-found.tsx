@@ -1,0 +1,1 @@
+export default function NotFound(){return <main className="section" id="main"><div className="eyebrow">404 / EVEN ACHTER DE SCHERMEN</div><h1>Dit podium is leeg.</h1><p>Het verhaal dat je zoekt is hier niet te vinden.</p><a className="button" href="/">Terug naar de homepage ↗</a></main>}

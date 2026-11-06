@@ -1,0 +1,3 @@
+# RSS, HTTP and tests use the Python standard library.
+# Timezone database for Europe/Brussels on Windows and minimal systems.
+tzdata==2025.2
