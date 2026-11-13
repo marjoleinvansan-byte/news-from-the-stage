@@ -75,7 +75,7 @@ Open http://localhost:3000. De editor staat op http://localhost:3000/keystatic e
 
 Pagina's: `/`, `/artikelen`, `/artikelen/[slug]`, `/over-ons`, `/onderhoud` en `/keystatic`.
 De onderhoudspagina is een informatieve pagina; de website blijft bereikbaar.
-Het actuele, aangeleverde logo staat in `public/brand/logo.jpeg`.
+Het actuele, aangeleverde logo staat in `public/brand/logo.png`.
 
 Controles:
 

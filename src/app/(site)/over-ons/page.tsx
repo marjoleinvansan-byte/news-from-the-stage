@@ -10,7 +10,7 @@ export default function About() {
         <p>De website is in ontwikkeling. De drie huidige artikelen zijn fictieve voorbeelden.</p>
       </div>
       <figure className="logo-figure">
-        <img src="/brand/logo.jpeg" alt="Logo van News From The Stage"/>
+        <img src="/brand/logo.png" alt="Logo van News From The Stage"/>
       </figure>
     </main>
   );
