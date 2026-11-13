@@ -11,6 +11,7 @@ import ssl
 from email.message import EmailMessage
 from pathlib import Path
 import re
+import random
 import subprocess
 import sys
 import time
@@ -43,16 +44,34 @@ def required(name):
     return value
 
 
-def request_json(url, data=None, headers=None):
-    request = Request(url, data=json.dumps(data).encode() if data is not None else None,
-                      headers={'Content-Type': 'application/json', **(headers or {})})
-    try:
-        with urlopen(request, timeout=60) as response:
-            body = response.read(2_000_000)
-            return json.loads(body) if body else {}
-    except HTTPError as error:
-        # Never print provider responses, credentials, or subscriber data.
-        raise RuntimeError(f'Provider request failed (HTTP {error.code})') from None
+def request_json(url, data=None, headers=None, *, retry_safe=False, service='Provider'):
+    # Retrying generation is safe for mail delivery. Never retry campaign/send calls.
+    attempts = 5 if retry_safe else 1
+    for attempt in range(attempts):
+        request = Request(url, data=json.dumps(data).encode() if data is not None else None,
+                          headers={'Content-Type': 'application/json', **(headers or {})})
+        retry_after = None
+        try:
+            with urlopen(request, timeout=60) as response:
+                body = response.read(2_000_000)
+                return json.loads(body) if body else {}
+        except HTTPError as error:
+            temporary = error.code in (408, 429, 500, 502, 503, 504)
+            if not retry_safe or not temporary or attempt == attempts - 1:
+                # Do not log response bodies, keys, addresses or authenticated URLs.
+                raise RuntimeError(f'{service} request failed (HTTP {error.code}; {attempt + 1} attempt(s))') from None
+            reason = f'HTTP {error.code}'
+            if error.headers:
+                value = error.headers.get('Retry-After', '')
+                if value.isdigit():
+                    retry_after = min(120, int(value))
+        except (URLError, TimeoutError, OSError):
+            if not retry_safe or attempt == attempts - 1:
+                raise RuntimeError(f'{service} connection failed after {attempt + 1} attempt(s)') from None
+            reason = 'temporary connection error'
+        delay = max(5 * (2 ** attempt), retry_after or 0) + random.uniform(0, 1)
+        print(f'{service}: {reason}; retry {attempt + 2}/{attempts} in {delay:.0f}s.', file=sys.stderr)
+        time.sleep(delay)
 
 
 def plain(value):
@@ -193,8 +212,8 @@ def summarize(candidates):
     result = request_json(
         f'https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent',
         {'contents': [{'parts': [{'text': prompt}]}],
-         'generationConfig': {'responseMimeType': 'application/json', 'temperature': 0.1}},
-        {'x-goog-api-key': required('GEMINI_API_KEY')})
+         'generationConfig': {'responseMimeType': 'application/json'}},
+        {'x-goog-api-key': required('GEMINI_API_KEY')}, retry_safe=True, service='Gemini')
     text = ''.join(part.get('text', '') for part in result['candidates'][0]['content']['parts']
                    if not part.get('thought'))
     selected = json.loads(text)['items']

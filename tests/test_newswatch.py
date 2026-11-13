@@ -19,6 +19,38 @@ class NewsletterTests(unittest.TestCase):
     def model_response(self, items):
         return {'candidates': [{'content': {'parts': [{'text': json.dumps({'items': items})}]}}]}
 
+    def test_gemini_503_then_success(self):
+        error = HTTPError('https://example.com', 503, 'Unavailable', {}, None)
+        with patch.object(news, 'urlopen', side_effect=[error, io.BytesIO(b'{"ok":true}')]) as http, patch.object(news.time, 'sleep') as sleep:
+            result = news.request_json('https://example.com', {}, retry_safe=True, service='Gemini')
+            self.assertTrue(result['ok'])
+            self.assertEqual(http.call_count, 2)
+            sleep.assert_called_once()
+
+    def test_gemini_retries_are_bounded(self):
+        error = HTTPError('https://example.com', 503, 'Unavailable', {}, None)
+        with patch.object(news, 'urlopen', side_effect=error) as http, patch.object(news.time, 'sleep') as sleep:
+            with self.assertRaisesRegex(RuntimeError, 'Gemini.*503.*5 attempt'):
+                news.request_json('https://example.com', {}, retry_safe=True, service='Gemini')
+            self.assertEqual(http.call_count, 5)
+            self.assertEqual(sleep.call_count, 4)
+
+    def test_provider_send_is_never_automatically_retried(self):
+        error = HTTPError('https://example.com', 503, 'Unavailable', {}, None)
+        with patch.object(news, 'urlopen', side_effect=error) as http, patch.object(news.time, 'sleep') as sleep:
+            with self.assertRaises(RuntimeError):
+                news.request_json('https://example.com', {})
+            http.assert_called_once()
+            sleep.assert_not_called()
+
+    def test_gemini_does_not_retry_invalid_key_or_model(self):
+        for status in (400, 401, 403, 404):
+            error = HTTPError('https://example.com', status, 'Invalid request', {}, None)
+            with self.subTest(status=status), patch.object(news, 'urlopen', side_effect=error) as http:
+                with self.assertRaises(RuntimeError):
+                    news.request_json('https://example.com', {}, retry_safe=True, service='Gemini')
+                http.assert_called_once()
+
     def test_old_articles_are_excluded_and_duplicates_removed(self):
         xml = b'''<rss><channel>
           <item><title>Current news</title><link>https://example.com/new</link><pubDate>Fri, 06 Nov 2026 06:00:00 GMT</pubDate><description>News</description></item>

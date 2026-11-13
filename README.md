@@ -159,3 +159,5 @@ python newswatch.py --check-feeds
 ```
 
 `--check-feeds` gebruikt geen Gemini en verstuurt niets. De bestaande optionele `--publish`- en `--send`-opties horen bij de oudere website/Brevo-opzet en worden niet door deze workflow uitgevoerd.
+
+Bij tijdelijke Gemini-fouten (408/429/500/502/503/504 of netwerkstoringen) doet het programma maximaal vijf pogingen, met oplopende wachttijd en jitter. De foutmelding noemt Gemini en het aantal pogingen. Foutieve sleutels of modelnamen worden niet opnieuw geprobeerd. Campagne- en SMTP-verzendaanroepen krijgen geen automatische herhaling. Een blijvende Gemini-storing stopt de verwerking zonder e-mail.
