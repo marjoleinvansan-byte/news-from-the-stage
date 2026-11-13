@@ -6,6 +6,7 @@ import tempfile
 import unittest
 from datetime import datetime, timezone
 from unittest.mock import patch
+from urllib.error import HTTPError
 
 import newswatch as news
 
@@ -30,9 +31,69 @@ class NewsletterTests(unittest.TestCase):
         self.assertEqual(collected[0]['url'], 'https://example.com/new')
 
     def test_feed_outage_stops_publication(self):
-        with patch.object(news, 'urlopen', side_effect=OSError('Offline')):
+        with patch.object(news, 'urlopen', side_effect=OSError('Offline')), patch.object(news.time, 'sleep'):
             with self.assertRaises(RuntimeError):
                 news.collect(datetime(2026, 11, 6, 7, tzinfo=timezone.utc))
+
+    def test_two_sources_still_fail(self):
+        entry = {'title': 'Theater news', 'link': 'https://example.com/new',
+                 'published': 'Fri, 06 Nov 2026 06:00:00 GMT', 'summary': 'News'}
+        def fetch(url):
+            if url in (news.FEEDS[1][1], news.FEEDS[2][1]):
+                return [entry]
+            raise ValueError('RSS/Atom feed contains no articles')
+        with patch.object(news, 'fetch_feed', side_effect=fetch):
+            with self.assertRaises(RuntimeError):
+                news.collect(datetime(2026, 11, 6, 7, tzinfo=timezone.utc))
+
+    def test_five_sources_include_bbc_and_vrt(self):
+        self.assertEqual(len(news.FEEDS), 5)
+        self.assertIn('VRT NWS', [name for name, _ in news.FEEDS])
+        self.assertIn('BBC Entertainment & Arts', [name for name, _ in news.FEEDS])
+
+    def test_broad_sources_exclude_unrelated_news(self):
+        date = 'Fri, 06 Nov 2026 06:00:00 GMT'
+        entries = [
+            {'title': 'Political debate', 'link': 'https://example.com/politics', 'published': date},
+            {'title': 'Nieuwe musical aangekondigd', 'link': 'https://example.com/musical', 'published': date},
+        ]
+        with patch.object(news, 'fetch_feed', return_value=entries):
+            items = news.collect(datetime(2026, 11, 6, 7, tzinfo=timezone.utc))
+        self.assertEqual(items[0]['title'], 'Nieuwe musical aangekondigd')
+        self.assertEqual(items[0]['source'], 'VRT NWS')
+
+    def test_empty_feed_is_reported_honestly(self):
+        with patch.object(news, 'urlopen', return_value=io.BytesIO(b'<rss><channel/></rss>')):
+            with self.assertRaisesRegex(ValueError, 'contains no articles'):
+                news.fetch_feed('https://example.com/feed')
+
+    def test_transient_server_error_retried(self):
+        error = HTTPError('https://example.com/feed', 503, 'Unavailable', {}, None)
+        xml = b'<rss><channel><item><title>News</title></item></channel></rss>'
+        with patch.object(news, 'urlopen', side_effect=[error, io.BytesIO(xml)]) as reader, patch.object(news.time, 'sleep'):
+            self.assertEqual(len(news.fetch_feed('https://example.com/feed')), 1)
+            self.assertEqual(reader.call_count, 2)
+
+    def test_access_denial_is_not_retried(self):
+        error = HTTPError('https://example.com/feed', 403, 'Forbidden', {}, None)
+        with patch.object(news, 'urlopen', side_effect=error) as reader:
+            with self.assertRaises(HTTPError):
+                news.fetch_feed('https://example.com/feed')
+            self.assertEqual(reader.call_count, 1)
+
+    def test_atom_feed_and_iso_date(self):
+        xml = b'<feed xmlns="http://www.w3.org/2005/Atom"><entry><title>News</title><link href="https://example.com/new"/><updated>2026-11-06T06:00:00Z</updated></entry></feed>'
+        entries = news.parse_feed(xml)
+        self.assertEqual(entries[0]['link'], 'https://example.com/new')
+        self.assertEqual(news.published_date(entries[0]['published']).hour, 6)
+
+    def test_bad_item_does_not_discard_good_articles(self):
+        bad = {'title': 'Bad', 'link': 'javascript:bad', 'published': 'Fri, 06 Nov 2026 06:00:00 GMT'}
+        good = {'title': 'Good', 'link': 'https://example.com/good', 'published': 'Fri, 06 Nov 2026 06:00:00 GMT'}
+        with patch.object(news, 'fetch_feed', return_value=[bad, good]):
+            items = news.collect(datetime(2026, 11, 6, 7, tzinfo=timezone.utc))
+        self.assertEqual(len(items), 1)
+        self.assertEqual(items[0]['title'], 'Good')
 
     def test_unknown_source_cannot_be_published(self):
         with patch.dict(os.environ, {'GEMINI_MODEL': 'test-model', 'GEMINI_API_KEY': 'test'}), patch.object(
@@ -109,6 +170,42 @@ class NewsletterTests(unittest.TestCase):
                     news.deliver(path)
                 self.assertEqual(provider.call_count, 1)
                 self.assertEqual(provider.call_args.args[0], 'emailCampaigns')
+
+    def gmail_edition(self, output, now):
+        news.write_json(output, {'date': '2026-11-06', 'digest': 'testdigest',
+                                'items': [self.candidate()]})
+
+    def test_gmail_only_sends_to_own_address_after_persistence(self):
+        with tempfile.TemporaryDirectory() as directory, patch.object(news, 'ROOT', Path(directory)), patch.dict(os.environ, {
+            'GITHUB_ACTIONS': 'true', 'EMAIL_FROM': 'owner@example.com', 'SMTP_PASSWORD': 'test-password',
+        }), patch.object(news, 'prepare', side_effect=self.gmail_edition), patch.object(
+            news.smtplib, 'SMTP_SSL'
+        ) as connection, patch.object(news.ssl, 'create_default_context', return_value=None), patch.object(news, 'persist') as persist:
+            smtp = connection.return_value.__enter__.return_value
+            def send(message):
+                persist.assert_called_once()
+                self.assertEqual(message['To'], 'owner@example.com')
+                self.assertEqual(message['From'], 'owner@example.com')
+                self.assertNotIn('{{ unsubscribe }}', message.as_string())
+            smtp.send_message.side_effect = send
+            news.send_gmail(datetime(2026, 11, 6, 7, tzinfo=timezone.utc))
+            smtp.send_message.assert_called_once()
+            state = (Path(directory) / '.newsletter/gmail-2026-11-06.json').read_text()
+            self.assertNotIn('owner@example.com', state)
+            self.assertNotIn('test-password', state)
+            # Same-day reruns do not generate or send a second newsletter.
+            news.send_gmail(datetime(2026, 11, 6, 8, tzinfo=timezone.utc))
+            smtp.send_message.assert_called_once()
+
+    def test_gmail_does_not_send_if_persist_fails(self):
+        with tempfile.TemporaryDirectory() as directory, patch.object(news, 'ROOT', Path(directory)), patch.dict(os.environ, {
+            'GITHUB_ACTIONS': 'true', 'EMAIL_FROM': 'owner@example.com', 'SMTP_PASSWORD': 'test-password',
+        }), patch.object(news, 'prepare', side_effect=self.gmail_edition), patch.object(
+            news.smtplib, 'SMTP_SSL'
+        ) as connection, patch.object(news.ssl, 'create_default_context', return_value=None), patch.object(news, 'persist', side_effect=RuntimeError('Git push failed')):
+            with self.assertRaises(RuntimeError):
+                news.send_gmail(datetime(2026, 11, 6, 7, tzinfo=timezone.utc))
+            connection.return_value.__enter__.return_value.send_message.assert_not_called()
 
     def test_html_escapes_source_content_and_has_unsubscribe(self):
         item = self.candidate() | {'title': '<script>bad</script>', 'summary': 'Een samenvatting.'}

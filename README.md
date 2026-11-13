@@ -95,52 +95,67 @@ npm run build
 
 De Vercel-deployment, GitHub App en online autorisatietest vereisen toegang tot de accounts en zijn niet automatisch voltooid door het schrijven van deze code.
 
-## Nieuwsbrief
+## Nieuwsbrief: persoonlijke Gmail-versie
 
-De pagina `/nieuwsbrief` toont dagelijkse edities uit `content/newsletters/YYYY-MM-DD.json`. Er staan geen verzonnen nieuwsberichten op deze pagina. Zolang er geen editie is gepubliceerd, toont de pagina een lege toestand. De navigatie en homepage linken naar de nieuwsbrief.
+De huidige workflow verstuurt uitsluitend naar je eigen adres, niet naar de Brevo-inschrijvers. De bestaande nieuwsbriefpagina en Brevo-formulierlink blijven aanwezig. De automatische verwerking publiceert in deze persoonlijke versie geen editie op de website en verandert geen Vercel-toegangsinstellingen. De oudere Brevo-functie in de code is niet aangesloten op de workflow.
 
-`newswatch.py` haalt RSS op van Theaterkrant, Broadway News, The Guardian / Stage, WhatsOnStage en TheaterMania. Het gebruikt alleen berichten van de afgelopen 24 uur met een publicatiedatum. Het verwijdert dubbele titels/links. Gemini selecteert maximaal tien relevante berichten en schrijft korte Nederlandse samenvattingen (maximaal 40 woorden, maximaal twee berichten per bron). Titels en bronlinks komen rechtstreeks uit RSS, niet uit Gemini. De selectie is een automatische inschatting van nieuwswaarde, geen redactioneel gecontroleerde ranglijst. Samenvattingen kunnen ondanks validatie feitelijke fouten bevatten.
+### Bestanden en bronnen
 
-Er worden geen volledige artikelen opgehaald en er wordt geen betaalmuur omzeild. De workflow stopt bij te weinig werkende bronnen of ongeldige AI-uitvoer. Bij geen nieuwe berichten verschijnt een lege editie zonder e-mail. De editie wordt eerst naar Git gepusht; het programma wacht daarna tot dezelfde editie zichtbaar is op Vercel voordat Brevo mag versturen.
+- `newswatch.py`: ophalen, onderwerpfilter, selectie en samenvatting met Gemini, persoonlijke e-mail via Gmail.
+- `requirements.txt`: alleen tzdata voor tijdzones op systemen zonder tijdzonedatabase. RSS/Atom, HTTP, SMTP en tests gebruiken de Python-standaardbibliotheek.
+- `.github/workflows/newsletter.yml`: de enige nieuwsbriefworkflow, dagelijks om **08:00 Europe/Brussels**. GitHub kan later starten; uitvoering en bezorging zijn niet exact om 08:00 gegarandeerd.
 
-### Eenmalig Brevo instellen
+Vijf echte bronnen:
 
-1. Maak een Brevo-account en verifieer de afzender. Volg de domeinverificatie die Brevo aangeeft. Controleer of je accountlimiet past bij het aantal inschrijvers; er worden geen betaalde plannen automatisch geactiveerd.
-2. Maak één aparte lijst voor deze nieuwsbrief. Maak een gehost inschrijfformulier dat uitsluitend deze lijst vult, met dubbele bevestiging per e-mail. Voeg daarin toestemming voor de dagelijkse musical- en theaternieuwsbrief, de vereiste afzendergegevens en jullie eigen privacy-informatie toe. Test dat een onbevestigd adres NIET op de verzendlijst belandt. Gebruik geen lijst met handmatig toegevoegde of onbevestigde adressen.
-3. De door het projectteam aangeleverde publieke Brevo-formulierlink staat als standaard in `src/lib/newsletters.ts`. De knop opent dit formulier. Je kunt deze link overschrijven met `BREVO_SIGNUP_URL` in Vercel of lokaal in `.env.local`. Zonder geldige link meldt de site eerlijk dat inschrijven nog niet beschikbaar is. E-mailadressen worden alleen bij Brevo opgeslagen, niet in Git of een eigen database.
-4. Brevo beheert de uitschrijvingen. Iedere campagne bevat `{{ unsubscribe }}`. Test de bevestigingsmail en uitschrijflink vóór het activeren van de automatische verzending.
+1. VRT NWS: https://www.vrt.be/vrtnws/nl.rss.articles.xml (Atom, algemeen nieuws).
+2. BBC Entertainment & Arts: https://feeds.bbci.co.uk/news/entertainment_and_arts/rss.xml.
+3. Broadway News: https://broadwaynews.com/feed/.
+4. The Guardian / Stage: https://www.theguardian.com/stage/rss.
+5. Stageberry: https://stageberry.com/feed/.
 
-### GitHub Actions configureren
+VRT en BBC worden vooraf op musical- en theatertermen gefilterd. Gemini selecteert daarna maximaal tien relevante, unieke berichten van de afgelopen 24 uur, met maximaal 40 Nederlandse woorden per samenvatting. De relevantiefilter is een benadering en kan berichten missen. Geen algemeen film-, tv- of politiek nieuws zonder band met theater. De originele titels en links worden uit de feeds overgenomen. Gemini mag geen bronnen, feiten of quotes toevoegen. AI-samenvattingen kunnen fouten bevatten; de e-mail vermeldt dit. Bij minder dan tien geschikte berichten blijft de nieuwsbrief korter. Zijn er geen geschikte berichten, dan wordt niet gemaild.
 
-Voeg GitHub Actions **secrets** toe: `GEMINI_API_KEY`, `BREVO_API_KEY`. Gebruik geen Gmail-wachtwoord: verzending aan inschrijvers loopt via Brevo-campagnes en de bevestigde lijst.
+Minstens drie van de vijf feeds moeten niet-leeg zijn. Netwerkstoringen en HTTP 429/5xx worden maximaal drie keer geprobeerd. Lege feeds, ongeldige XML en HTTP-statussen worden apart gemeld. Geen omzeiling van toegangsbeveiliging of betaalmuren. RSS en Atom worden ondersteund; één ongeldig bericht maakt niet de hele bron onbruikbaar.
 
-Voeg GitHub Actions **variables** toe:
+### GitHub instellen
 
-- `GEMINI_MODEL`: een momenteel beschikbaar Gemini-model met `generateContent` en JSON-uitvoer; kies dit in je eigen AI Studio-account.
-- `BREVO_LIST_ID`: de numerieke ID van uitsluitend de bevestigde nieuwsbriefinschrijvers.
-- `BREVO_SENDER_ID`: de numerieke ID van de geverifieerde afzender.
-- `SITE_URL`: het publieke productieadres van de site, bijvoorbeeld `https://jullie-site.vercel.app`, zonder pad.
-- `NEWSLETTER_ENABLED`: pas `true` nadat alles hieronder is getest.
+Voeg uitsluitend onder **Settings > Secrets and variables > Actions > Secrets** toe:
 
-De workflow `.github/workflows/newsletter.yml` is gepland om **08:00 Europe/Brussels**, met automatische zomer-/wintertijd. Het oudere voorbeeld van 07:00 is niet overgenomen. GitHub kan geplande workflows vertragen: publicatie en e-mail zijn vanaf 08:00, niet gegarandeerd exact op dat moment. De verwerking, deployment en bezorging kosten extra tijd.
+- `GEMINI_API_KEY`: je Gemini API-sleutel.
+- `EMAIL_FROM`: je eigen Gmail-adres. Dit is zowel de afzender als de ontvanger; het programma haalt geen andere adressen op.
+- `SMTP_PASSWORD`: een Google-appwachtwoord voor datzelfde account, niet je gewone Google-wachtwoord. Hiervoor is tweestapsverificatie vereist. Zie https://support.google.com/accounts/answer/185833. Niet elk school- of werkaccount ondersteunt appwachtwoorden.
 
-Push de bestanden naar de standaardbranch. Laat GitHub Actions schrijven naar de repository; branch protection kan dit blokkeren en moet dan met een toegestane bot/app worden ingericht, niet omzeild. Verbind deze branch met de bestaande Vercel-deployment. Indien bot-commits geen automatische deployment starten, maak zelf in het bestaande Vercel-project een deploy hook voor deze branch en sla die op als GitHub secret `VERCEL_DEPLOY_HOOK`. Dit is optioneel en verandert bestaande Vercel-instellingen niet automatisch. Zonder zichtbare editie binnen circa tien minuten wordt niet gemaild.
+De workflow leest deze waarden alleen uit GitHub Actions Secrets en geeft ze via omgevingsvariabelen door. Het programma leest geen `.env`-bestanden. Zet geen echte waarden in code, screenshots, chat of Git. `BREVO_API_KEY` is voor deze persoonlijke test niet nodig en wordt niet door de workflow gebruikt.
 
-Start eerst via Actions > Daily newsletter > Run workflow met **dry_run aangevinkt**. Dit leest RSS en gebruikt Gemini, maar publiceert en mailt niet. De preview verschijnt als downloadbaar workflow-artifact. Test daarna een echte uitvoering met een aparte Brevo-testlijst en controleer website, e-mail en uitschrijving. Zet vervolgens de lijst-ID op de echte bevestigde lijst en `NEWSLETTER_ENABLED=true`. Dan worden nieuwe bevestigde inschrijvers automatisch meegenomen, zonder handmatig e-mailadressen toe te voegen.
+Onder **Variables**:
 
-### Herstarten en fouten
+- `GEMINI_MODEL`: een beschikbaar model met JSON-uitvoer, bijvoorbeeld het eerder ingestelde model. Controleer je Free Tier/quota in AI Studio als je gratis wilt blijven werken. Een dry-run gebruikt ook de Gemini API.
+- `NEWSLETTER_ENABLED`: laat op `false` of afwezig tijdens het testen. Alleen `true` activeert de geplande persoonlijke Gmail-verzending.
 
-Edities worden per Brusselse kalenderdag één keer gemaakt. Campagne-ID en verzendpoging worden vóór verzending opgeslagen onder `.newsletter/` en naar Git gepusht. Die bestanden bevatten geen adressen of secrets. Een herstart gebruikt dezelfde campagne. Bij een onzekere verzendstatus wordt niet opnieuw verstuurd: controleer dan eerst de status in Brevo. Een onderbreking tussen het registreren van een poging en de API-aanroep kan betekenen dat er nog geen e-mail is verstuurd. Dit vereist een bewuste controle; verwijder de statusbestanden niet zomaar.
+### Eerste proef
 
-GitHub Actions meldt een mislukte run. Check deze meldingen. Een geslaagde API-aanroep betekent dat Brevo de campagne accepteerde; dit garandeert geen bezorging bij elke ontvanger. Controleer hiervoor Brevo.
+1. Push deze aangepaste bestanden naar de standaardbranch.
+2. Open Actions > Daily newsletter > Run workflow.
+3. Laat **dry_run aangevinkt**. Er worden alleen bronnen gelezen en een Gemini-preview gemaakt; geen mails of websitepublicatie.
+4. Open de geslaagde run en download onder Artifacts het bestand `newsletter-preview`.
+5. Controleer inhoud en bronlinks.
+6. Als `EMAIL_FROM` en `SMTP_PASSWORD` zijn ingesteld, kun je een bewuste tweede proef starten met **dry_run uitgevinkt**. Dan wordt uitsluitend naar `EMAIL_FROM` zelf gemaild.
+7. Zet pas na die geslaagde proef `NEWSLETTER_ENABLED=true` voor dagelijkse verzending.
 
-Lokaal testen zonder publicatie of verzending:
+De persoonlijke mail gebruikt smtp.gmail.com:465 met TLS-certificaatcontrole. Er worden geen e-mails naar Brevo-inschrijvers verzonden. Vercel hoeft niet publiek toegankelijk te zijn.
+
+### Herstarts en status
+
+Vóór de SMTP-verzendaanroep wordt `.newsletter/gmail-YYYY-MM-DD.json` gecommit en gepusht. Dat bestand bevat alleen een status en digest, geen adressen, inhoud of sleutels. De workflow moet hiervoor naar de standaardbranch mogen schrijven. Als branch protection dit blokkeert, stopt hij vóór verzending; beveiliging wordt niet omzeild.
+
+Bij een herstart op dezelfde dag wordt niet opnieuw verzonden. Ook bij een onzekere SMTP-uitkomst blijft de poging geregistreerd om dubbele e-mails te vermijden. Een crash tussen registratie en verzending kan betekenen dat er niets verstuurd is. Controleer dan eerst je inbox en Gmail Verzonden voordat je bewust een herhaling voorbereidt. Een succesvolle SMTP-aanroep betekent acceptatie door Gmail, geen garantie op inboxbezorging.
+
+### Lokale controles zonder mails
 
 ```sh
 pip install -r requirements.txt
 python -m unittest discover -s tests
-# Alleen met lokaal ingestelde GEMINI_API_KEY en GEMINI_MODEL:
-python newswatch.py
+python newswatch.py --check-feeds
 ```
 
-Er zijn geen echte API-sleutels toegevoegd, accounts aangemaakt, abonnementen afgesloten of e-mails verstuurd tijdens de implementatie. De koppelingen moeten eerst met jullie accounts worden ingesteld.
+`--check-feeds` gebruikt geen Gemini en verstuurt niets. De bestaande optionele `--publish`- en `--send`-opties horen bij de oudere website/Brevo-opzet en worden niet door deze workflow uitgevoerd.

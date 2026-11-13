@@ -6,14 +6,16 @@ import hashlib
 import html
 import json
 import os
+import smtplib
+import ssl
+from email.message import EmailMessage
 from pathlib import Path
 import re
 import subprocess
 import sys
 import time
-from collections import Counter
 from datetime import datetime, timedelta, timezone
-from urllib.error import HTTPError
+from urllib.error import HTTPError, URLError
 from urllib.parse import urlsplit, urlunsplit
 from urllib.request import Request, urlopen
 from zoneinfo import ZoneInfo
@@ -24,12 +26,14 @@ from email.utils import parsedate_to_datetime
 ROOT = Path(__file__).resolve().parent
 BRUSSELS = ZoneInfo('Europe/Brussels')
 FEEDS = [
-    ('Theaterkrant', 'https://www.theaterkrant.nl/feed/'),
+    ('VRT NWS', 'https://www.vrt.be/vrtnws/nl.rss.articles.xml'),
+    ('BBC Entertainment & Arts', 'https://feeds.bbci.co.uk/news/entertainment_and_arts/rss.xml'),
     ('Broadway News', 'https://broadwaynews.com/feed/'),
     ('The Guardian / Stage', 'https://www.theguardian.com/stage/rss'),
-    ('WhatsOnStage', 'https://www.whatsonstage.com/feed/'),
-    ('TheaterMania', 'https://www.theatermania.com/feed/'),
+    ('Stageberry', 'https://stageberry.com/feed/'),
 ]
+BROAD_FEEDS = {'VRT NWS', 'BBC Entertainment & Arts'}
+TOPIC = re.compile(r'\b(musicals?|theat(?:er|re)|toneel\w*|broadway|west end|schouwburg\w*|playwrights?)\b', re.I)
 
 
 def required(name):
@@ -64,46 +68,107 @@ def safe_url(value):
 
 def parse_feed(data):
     root = ET.fromstring(data)
-    return [{
-        'title': item.findtext('title', ''),
-        'link': item.findtext('link', ''),
-        'summary': item.findtext('description', ''),
-        'published': item.findtext('pubDate', ''),
-    } for item in root.findall('./channel/item')]
+    if root.tag == 'rss':
+        return [{
+            'title': item.findtext('title', ''),
+            'link': item.findtext('link', ''),
+            'summary': item.findtext('description', ''),
+            'published': item.findtext('pubDate', ''),
+        } for item in root.findall('./channel/item')]
+    atom = '{http://www.w3.org/2005/Atom}'
+    if root.tag == atom + 'feed':
+        entries = []
+        for item in root.findall(atom + 'entry'):
+            link = next((link.get('href', '') for link in item.findall(atom + 'link')
+                         if link.get('rel', 'alternate') == 'alternate'), '')
+            entries.append({
+                'title': item.findtext(atom + 'title', ''), 'link': link,
+                'summary': item.findtext(atom + 'summary', ''),
+                'published': item.findtext(atom + 'published', '') or item.findtext(atom + 'updated', ''),
+            })
+        return entries
+    raise ValueError('Response is not an RSS or Atom feed')
+
+
+def fetch_feed(url):
+    """Retry temporary network/server failures, not access denials or empty feeds."""
+    for attempt in range(3):
+        try:
+            request = Request(url, headers={
+                'User-Agent': 'NewsFromTheStage/1.0 RSS Reader',
+                'Accept': 'application/rss+xml, application/atom+xml, application/xml, text/xml',
+            })
+            with urlopen(request, timeout=25) as response:
+                data = response.read(5_000_001)
+            if len(data) > 5_000_000:
+                raise ValueError('RSS response exceeds size limit')
+            entries = parse_feed(data)
+            if not entries:
+                raise ValueError('RSS/Atom feed contains no articles')
+            return entries
+        except HTTPError as error:
+            if error.code not in (429, 500, 502, 503, 504) or attempt == 2:
+                raise
+        except (URLError, TimeoutError, OSError):
+            if attempt == 2:
+                raise
+        time.sleep(2 ** attempt)
+
+
+def published_date(stamp):
+    try:
+        date = parsedate_to_datetime(stamp)
+    except (ValueError, TypeError):
+        date = datetime.fromisoformat(stamp.replace('Z', '+00:00'))
+    if date.tzinfo is None:
+        raise ValueError('Publication date has no timezone')
+    return date.astimezone(timezone.utc)
 
 
 def collect(now):
     candidates, seen, successful = [], set(), 0
     for source, url in FEEDS:
         try:
-            with urlopen(Request(url, headers={'User-Agent': 'NewsFromTheStage/1.0 RSS Reader'}), timeout=25) as response:
-                entries = parse_feed(response.read(2_000_000))
-            if not entries:
-                raise ValueError('Empty feed')
-            successful += 1
-            for entry in entries[:40]:
-                stamp = entry.get('published')
-                if not stamp:
-                    continue
-                try:
-                    published = parsedate_to_datetime(stamp).astimezone(timezone.utc)
-                except (ValueError, TypeError):
-                    continue
-                if not now - timedelta(hours=24) <= published <= now:
-                    continue
+            entries = fetch_feed(url)
+        except HTTPError as error:
+            print(f'Feed unavailable: {source}: HTTP {error.code}', file=sys.stderr)
+            continue
+        except (ET.ParseError, ValueError) as error:
+            reason = 'Invalid XML' if isinstance(error, ET.ParseError) else str(error)
+            print(f'Feed skipped: {source}: {reason}', file=sys.stderr)
+            continue
+        except (URLError, TimeoutError, OSError) as error:
+            print(f'Feed unavailable: {source}: {type(error).__name__}', file=sys.stderr)
+            continue
+        successful += 1
+        accepted = 0
+        for entry in entries[:40]:
+            stamp = entry.get('published')
+            if not stamp:
+                continue
+            try:
+                published = published_date(stamp)
                 link = safe_url(entry.get('link', ''))
-                title = plain(entry.get('title', ''))[:220]
-                identity = re.sub(r'\W+', '', title.casefold())
-                if not title or link in seen or identity in seen:
-                    continue
-                seen.update((link, identity))
-                candidates.append({'id': len(candidates), 'title': title, 'url': link,
-                                   'source': source, 'excerpt': plain(entry.get('summary', ''))[:600],
-                                   'published': published.isoformat()})
-        except Exception:
-            print(f'Feed unavailable: {source}', file=sys.stderr)
+            except (ValueError, TypeError, OverflowError):
+                # One malformed article must not discard the rest of the feed.
+                continue
+            if not now - timedelta(hours=24) <= published <= now:
+                continue
+            title = plain(entry.get('title', ''))[:220]
+            if source in BROAD_FEEDS and not TOPIC.search(title + ' ' + plain(entry.get('summary', ''))):
+                continue
+            identity = re.sub(r'\W+', '', title.casefold())
+            if not title or link in seen or identity in seen:
+                continue
+            seen.update((link, identity))
+            candidates.append({'id': len(candidates), 'title': title, 'url': link,
+                               'source': source, 'excerpt': plain(entry.get('summary', ''))[:600],
+                               'published': published.isoformat()})
+            accepted += 1
+        print(f'Feed OK: {source}: {len(entries)} entries; {accepted} new unique articles.')
+    print(f'Feed check: {successful} usable sources; {len(candidates)} recent articles.')
     if successful < 3:
-        raise RuntimeError('Fewer than three working feeds; no publication or email.')
+        raise RuntimeError('Fewer than three non-empty feeds; no publication or email.')
     return candidates
 
 
@@ -116,7 +181,8 @@ def summarize(candidates):
     prompt = (
         'Selecteer maximaal tien relevante NIEUWE nieuwsberichten over musicals en theater. '
         'Rangschik op concrete nieuwswaarde: aankondigingen, casting, premières, sectorontwikkelingen. '
-        'Geen advertenties, oude artikelen, dubbele verhalen of verzonnen aanvulling. Maximaal twee per bron. '
+        'Geen algemeen film-, muziek-, tv-, politiek- of ander nieuws zonder duidelijke band met musicals of theater. '
+        'Geen advertenties, oude artikelen, dubbele verhalen of verzonnen aanvulling. Streef naar spreiding over bronnen zonder relevante berichten te vervangen door opvulling. '
         'Geef alleen JSON: {"items":[{"id":0,"summary":"..."}]}. '
         'Schrijf per bericht maximaal 40 Nederlandse woorden op basis van uitsluitend de aangeleverde titel '
         'en RSS-omschrijving. Geen quotes, meningen, beloftes, aanbevelingen of nieuwe feiten. '
@@ -135,7 +201,7 @@ def summarize(candidates):
     if not isinstance(selected, list) or len(selected) > 10:
         raise ValueError('Invalid summary response')
     source_by_id = {item['id']: item for item in candidates[:100]}
-    items, used, sources = [], set(), Counter()
+    items, used = [], set()
     for choice in selected:
         identity, summary = choice['id'], choice['summary']
         if type(identity) is not int or identity not in source_by_id or identity in used:
@@ -143,13 +209,8 @@ def summarize(candidates):
         original = source_by_id[identity]
         if not isinstance(summary, str) or not summary.strip() or len(summary.split()) > 40 or any(c in summary for c in '"“”«»<>'):
             raise ValueError('Invalid summary text')
-        sources[original['source']] += 1
-        if sources[original['source']] > 2:
-            raise ValueError('Too many items from one source')
         used.add(identity)
         items.append({key: original[key] for key in ('title', 'url', 'source')} | {'summary': summary.strip()})
-    if not items:
-        raise RuntimeError('No validated relevant summaries; no publication or email.')
     return items
 
 
@@ -252,15 +313,71 @@ def deliver(edition_path):
     print('Campaign accepted by Brevo.')
 
 
+def send_gmail(now):
+    """Personal digest only. Never reads the Brevo subscriber list."""
+    if os.environ.get('GITHUB_ACTIONS') != 'true':
+        raise RuntimeError('Gmail sending is only supported from GitHub Actions.')
+    sender = required('EMAIL_FROM')
+    password = required('SMTP_PASSWORD').replace(' ', '')
+    if not re.fullmatch(r'[^@\s<>]+@[^@\s<>]+\.[^@\s<>]+', sender):
+        raise ValueError('EMAIL_FROM must contain one email address')
+    day = now.astimezone(BRUSSELS).date().isoformat()
+    state_path = ROOT / '.newsletter' / f'gmail-{day}.json'
+    if state_path.exists():
+        print('Gmail dispatch already recorded for today. Check the mailbox before a manual retry.')
+        return
+    output = ROOT / 'work' / f'newsletter-{day}.json'
+    prepare(output, now)
+    edition = json.loads(output.read_text(encoding='utf-8'))
+    if not edition['items']:
+        print('No relevant new articles; no Gmail message sent.')
+        return
+    message = EmailMessage()
+    message['Subject'] = f'News From The Stage - {day}'
+    message['From'] = sender
+    message['To'] = sender
+    message['Message-ID'] = f'<news-from-the-stage-{day}-{edition["digest"][:16]}@{sender.split("@")[1]}>'
+    text = [f'News From The Stage - {day}',
+            'Automatisch samengesteld met AI. Controleer de originele artikelen voor volledige informatie.']
+    blocks = []
+    for item in edition['items']:
+        text.append(f'{item["title"]}\n{item["summary"]}\n{item["source"]}: {item["url"]}')
+        blocks.append(f'<h2>{html.escape(item["title"])}</h2><p>{html.escape(item["summary"])}</p>'
+                      f'<p><a href="{html.escape(item["url"], quote=True)}">{html.escape(item["source"])}: origineel artikel</a></p>')
+    message.set_content('\n\n'.join(text))
+    message.add_alternative('<html lang="nl"><body style="font-family:Arial,sans-serif;max-width:680px;padding:24px">'
+                            f'<h1>News From The Stage</h1><p>{day}</p>'
+                            '<p>Automatisch samengesteld met AI. Lees de originele artikelen voor volledige informatie.</p>'
+                            + ''.join(blocks) + '</body></html>', subtype='html')
+    try:
+        with smtplib.SMTP_SSL('smtp.gmail.com', 465, context=ssl.create_default_context(), timeout=45) as smtp:
+            smtp.login(sender, password)
+            # Store only a digest/status in Git, never the email address or password.
+            write_json(state_path, {'digest': edition['digest'], 'dispatchRequested': True})
+            persist(state_path, f'Record personal Gmail dispatch attempt {day}')
+            smtp.send_message(message)
+    except smtplib.SMTPAuthenticationError:
+        raise RuntimeError('Gmail login failed. Check EMAIL_FROM and the Google app password in SMTP_PASSWORD.') from None
+    except (smtplib.SMTPException, OSError):
+        raise RuntimeError('Gmail connection or send failed. No automatic retry; inspect the mailbox and dispatch record.') from None
+    print('Gmail accepted the personal newsletter. No Brevo subscribers were contacted.')
+
+
 def main():
     parser = argparse.ArgumentParser()
+    parser.add_argument('--gmail', action='store_true', help='Send the personal digest to EMAIL_FROM itself via Gmail')
     parser.add_argument('--publish', action='store_true', help='Prepare an edition in content/newsletters; does not send')
     parser.add_argument('--send', action='store_true', help='Send today\'s already-published edition via Brevo')
+    parser.add_argument('--check-feeds', action='store_true', help='Check RSS only; no Gemini, publication or email')
     args = parser.parse_args()
     now = datetime.now(timezone.utc)
     day = now.astimezone(BRUSSELS).date().isoformat()
     edition = ROOT / 'content/newsletters' / f'{day}.json'
-    if args.send:
+    if args.gmail:
+        send_gmail(now)
+    elif args.check_feeds:
+        collect(now)
+    elif args.send:
         deliver(edition)
     else:
         prepare(edition if args.publish else ROOT / 'work/newsletter-preview.json', now)
