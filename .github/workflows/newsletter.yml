@@ -4,7 +4,6 @@ on:
     - cron: '0 8 * * *'
       timezone: Europe/Brussels
   workflow_dispatch:
-
 permissions:
   contents: write
 concurrency:
@@ -12,12 +11,13 @@ concurrency:
   cancel-in-progress: false
 jobs:
   newsletter:
-    if: github.event_name == 'workflow_dispatch' || vars.BREVO_NEWSLETTER_ENABLED == 'true'
+    if: github.event_name == 'workflow_dispatch' || (vars.BREVO_NEWSLETTER_ENABLED == 'true' && vars.WEBSITE_NEWSLETTER_ENABLED == 'true')
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
       GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+      BREVO_LIST_ID: ${{ vars.BREVO_LIST_ID }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -37,16 +37,30 @@ jobs:
         with:
           name: newsletter-preview
           path: work/newsletter-preview.json
-      - name: Configure dispatch record author
+      - name: Configure publication author
         if: github.event_name == 'schedule'
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-      - name: Send daily Brevo newsletter
+      - name: Generate website edition
+        if: github.event_name == 'schedule'
+        run: python newswatch.py --publish
+      - name: Publish edition and trigger Vercel deployment
+        if: github.event_name == 'schedule'
+        run: |
+          edition_date="$(TZ=Europe/Brussels date +'%Y-%m-%d')"
+          git add "content/newsletters/${edition_date}.json"
+          if git diff --cached --quiet; then
+            echo 'Edition already exists in the default branch.'
+          else
+            git commit -m "Publish newsletter ${edition_date}"
+            git push origin "HEAD:${{ github.event.repository.default_branch }}"
+          fi
+      - name: Send campaign to Brevo subscribers
         if: github.event_name == 'schedule'
         env:
           BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
-          BREVO_SENDER_ID: ${{ vars.BREVO_SENDER_ID }}
-          BREVO_LIST_ID: ${{ vars.BREVO_LIST_ID }}
+          BREVO_SENDER_EMAIL: ${{ secrets.BREVO_SENDER_EMAIL }}
           SITE_URL: ${{ vars.SITE_URL }}
-        run: python newswatch.py --brevo-daily
+          VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
+        run: python newswatch.py --send

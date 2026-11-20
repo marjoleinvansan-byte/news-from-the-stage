@@ -261,7 +261,7 @@ def brevo(path, data=None):
                         {'api-key': required('BREVO_API_KEY')})
 
 
-def email_html(edition, site):
+def email_html(edition, site=None):
     blocks = []
     for item in edition['items']:
         blocks.append(f'<h2>{html.escape(item["title"])}</h2><p>{html.escape(item["summary"])}</p>'
@@ -270,13 +270,19 @@ def email_html(edition, site):
     return ('<!doctype html><html lang="nl"><body style="font-family:Arial,sans-serif;max-width:680px;margin:auto;padding:24px;color:#172c3b">'
             f'<h1>News From The Stage</h1><p>{edition["date"]}</p>'
             '<p>Automatisch samengesteld met AI op basis van RSS-berichten. Raadpleeg de originele artikelen voor volledige informatie.</p>'
-            + content + f'<p><a href="{html.escape(site, quote=True)}">Bezoek de website</a></p>'
-            '<p><a href="{{ unsubscribe }}">Uitschrijven</a></p></body></html>')
+            + content + '<p><a href="{{ unsubscribe }}">Uitschrijven</a></p></body></html>')
 
 
 def deliver(edition_path, *, require_site_published=True):
     if os.environ.get('GITHUB_ACTIONS') != 'true':
         raise RuntimeError('Sending is only supported from GitHub Actions.')
+    required('BREVO_API_KEY')
+    sender_email = required('BREVO_SENDER_EMAIL')
+    if not re.fullmatch(r'[^@\s<>]+@[^@\s<>]+\.[^@\s<>]+', sender_email):
+        raise ValueError('BREVO_SENDER_EMAIL must contain one email address')
+    list_id = required('BREVO_LIST_ID')
+    if not list_id.isdigit() or int(list_id) < 1:
+        raise ValueError('BREVO_LIST_ID must be a positive number')
     site = safe_url(required('SITE_URL')).rstrip('/')
     if urlsplit(site).scheme != 'https' or urlsplit(site).path:
         raise ValueError('SITE_URL must be an HTTPS origin')
@@ -291,9 +297,12 @@ def deliver(edition_path, *, require_site_published=True):
             if not hook.startswith('https://api.vercel.com/v1/integrations/deploy/'):
                 raise ValueError('Unexpected Vercel deploy hook')
             request_json(hook, {})
+        vercel_bypass = os.environ.get('VERCEL_AUTOMATION_BYPASS_SECRET', '').strip()
+        site_headers = {'x-vercel-protection-bypass': vercel_bypass} if vercel_bypass else {}
         for attempt in range(40):
             try:
-                visible = request_json(f'{site}/api/nieuwsbrief/editie?check={edition["digest"]}')
+                visible = request_json(f'{site}/api/nieuwsbrief/editie?check={edition["digest"]}',
+                                       headers=site_headers, service='Vercel')
                 if visible and visible.get('digest') == edition['digest']:
                     break
             except Exception:
@@ -310,8 +319,8 @@ def deliver(edition_path, *, require_site_published=True):
         campaign = brevo('emailCampaigns', {
             'name': f'News From The Stage {edition["date"]}',
             'subject': f'Musical- en theaternieuws - {edition["date"]}',
-            'sender': {'id': int(required('BREVO_SENDER_ID'))},
-            'recipients': {'listIds': [int(required('BREVO_LIST_ID'))]},
+            'sender': {'name': 'News From The Stage', 'email': sender_email},
+            'recipients': {'listIds': [int(list_id)]},
             'htmlContent': email_html(edition, site),
         })
         state = {'campaignId': campaign['id'], 'digest': edition['digest'], 'dispatchRequested': False}

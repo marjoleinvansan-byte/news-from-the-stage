@@ -95,28 +95,42 @@ npm run build
 
 De Vercel-deployment, GitHub App en online autorisatietest vereisen toegang tot de accounts en zijn niet automatisch voltooid door het schrijven van deze code.
 
-## Dagelijkse nieuwsbrief via Brevo
+## Nieuwsbrief: verzending via Brevo
 
-De workflow maakt op werkdagen en in het weekend om 08:00 Europe/Brussels een editie met maximaal tien berichten. GitHub kan later starten. De nieuwsbrief wordt niet als artikel op de website gepubliceerd. Afmelden verloopt via de Brevo-link. Bij geen relevante berichten wordt geen e-mail gestuurd. Samenvattingen worden automatisch door Gemini gemaakt; controleer de proef op juistheid en links. Minstens drie van de vijf bronnen moeten werken.
+De nieuwsbriefworkflow maakt dagelijks een editie, publiceert die als leesbaar JSON-bestand in `content/newsletters/`, laat de Git-push de Vercel-deployment starten en stuurt daarna via Brevo een campagne naar de ingestelde inschrijvingslijst. De bestaande Brevo-inschrijfpagina blijft op de nieuwsbriefpagina staan. De automatische workflow verstuurt niet via Gmail.
 
-### GitHub Actions instellen
+### Bronnen en inhoud
 
-Onder Settings > Secrets and variables > Actions:
+De workflow gebruikt vijf RSS/Atom-bronnen: VRT NWS, BBC Entertainment & Arts, Broadway News, The Guardian / Stage en Stageberry. VRT en BBC worden eerst gefilterd op musical- en theateronderwerpen. Gemini selecteert maximaal tien relevante berichten uit de afgelopen 24 uur en schrijft per bericht een Nederlandse samenvatting van maximaal 40 woorden. De titels, bronvermeldingen en links komen uit de oorspronkelijke feeds. Er worden geen quotes of nieuwe feiten toegevoegd. De nieuwsbrief kan minder dan tien berichten bevatten of helemaal worden overgeslagen wanneer er niets relevants is.
 
-- Secrets: `GEMINI_API_KEY` en `BREVO_API_KEY`.
-- Variables: `GEMINI_MODEL`, `BREVO_LIST_ID`, `BREVO_SENDER_ID` en `SITE_URL` (https://news-from-the-stage.vercel.app).
-- Laat `BREVO_NEWSLETTER_ENABLED` afwezig of op `false` tijdens het testen. De oude `NEWSLETTER_ENABLED` schakelt deze nieuwe workflow niet in.
-- Controleer dat de lijst bij het inschrijfformulier hoort en de afzender in Brevo is goedgekeurd. Een eerder genoemd lijstnummer is 3, maar verifieer het eerst.
-- Geef GitHub Actions schrijfrechten voor repository-inhoud zodat de verzending kan worden geregistreerd. Omzeil branch protection niet.
+Minstens drie feeds moeten bruikbare artikelen bevatten. Tijdelijke RSS- en Gemini-problemen krijgen een begrensd aantal pogingen. Campagnes worden niet automatisch opnieuw verzonden na een onzekere Brevo-respons, om dubbele mails te voorkomen.
 
-### Testen en activeren
+### GitHub Actions-instellingen
 
-1. Plaats deze wijzigingen op de standaardbranch nadat je hebt gecontroleerd of die nog overeenkomt met de oorspronkelijke versie.
-2. Open Actions > Daily newsletter > Run workflow. Handmatige uitvoeringen maken uitsluitend een voorbeeld en versturen nooit mail, ook niet als de planning is ingeschakeld.
-3. Download `newsletter-preview` onder Artifacts, bekijk de inhoud, links en juistheid. Een preview gebruikt de Gemini API.
-4. Controleer de Brevo-lijst, ontvangers, afzender en accountlimieten. Stuur daarna een proef uitsluitend naar je eigen adres vanuit Brevo, voordat je de geplande verzending inschakelt. De preview zelf maakt geen Brevo-campagne aan.
-5. Zet na een geslaagde proef `BREVO_NEWSLETTER_ENABLED` op `true` om de geplande verzending in te schakelen.
+Onder **Settings > Secrets and variables > Actions > Secrets**:
 
-De campagne wordt vóór verzending geregistreerd in `.newsletter/`; een herhaling op dezelfde dag wordt overgeslagen. Bij een onderbroken of onzekere poging kan er geen mail zijn verstuurd: controleer eerst de campagne in Brevo. Het systeem probeert niet automatisch opnieuw om dubbele mail te voorkomen. Een definitie van een campagne is nog geen bewijs van inboxbezorging. Sleutels horen alleen in GitHub Secrets en nooit in de code of chat.
+- `GEMINI_API_KEY`: Gemini API-sleutel.
+- `BREVO_API_KEY`: Brevo API-sleutel.
+- `BREVO_SENDER_EMAIL`: het bij Brevo bevestigde afzenderadres.
+- `VERCEL_AUTOMATION_BYPASS_SECRET` (alleen indien nodig): Vercel Automation Bypass-secret, uitsluitend als Deployment Protection de GitHub-workflow blokkeert. Dit geeft de workflow toegang tot de beschermde preview; het maakt de site niet publiek. Maak of voeg dit alleen toe als de preview-check zonder deze waarde wordt geblokkeerd.
 
-Lokale test zonder mails: `python -m unittest discover -s tests`.
+Onder **Settings > Secrets and variables > Actions > Variables**:
+
+- `GEMINI_MODEL`: een beschikbaar Gemini-model dat JSON-uitvoer ondersteunt.
+- `BREVO_LIST_ID`: het gecontroleerde ID van de Brevo-lijst met inschrijvers; controleer dit in Brevo.
+- `SITE_URL`: de actuele HTTPS-basis-URL van de deployment van de standaardbranch, zonder pad. Gebruik een URL die Vercel Actions kan laten controleren; een gepauzeerde deployment is niet bruikbaar.
+- `BREVO_NEWSLETTER_ENABLED`: laat afwezig of `false` totdat de proef is nagekeken. Alleen `true` samen met `WEBSITE_NEWSLETTER_ENABLED=true` activeert de geplande verzending om **08:00 Europe/Brussels**. GitHub kan een geplande run vertragen.
+
+De workflow heeft `contents: write` nodig om de editie en verzendstatus in de private repository vast te leggen. Secrets worden niet naar Git geschreven. De `.newsletter/` statusbestanden bevatten alleen campagne-ID, datum, digest en verzendstatus. Als Git-push mislukt, stopt de workflow voordat hij de campagne verzendt.
+
+### Eerst veilig proberen
+
+1. Controleer de GitHub Actions Secrets en Variables hierboven. Deel geen secretwaarden in chat.
+2. Voer **Actions > Daily newsletter > Run workflow** uit. Handmatige uitvoeringen maken uitsluitend een voorbeeld en versturen nooit mail. Dit haalt feeds op, gebruikt Gemini en bewaart alleen een preview-artifact; er wordt niets gepubliceerd of verstuurd.
+3. Bekijk de artifact `newsletter-preview` en controleer de inhoud en bronlinks.
+4. Controleer de Brevo-lijst, de bevestigde afzender en accountlimieten; stuur zo nodig eerst vanuit Brevo een proef naar je eigen adres.
+5. Zet `BREVO_NEWSLETTER_ENABLED=true` en `WEBSITE_NEWSLETTER_ENABLED=true` pas na controle. Geplande uitvoeringen publiceren de editie, wachten totdat die op Vercel zichtbaar is en sturen daarna de campagne naar de Brevo-lijst. De oudere variabele `NEWSLETTER_ENABLED` activeert deze workflow niet.
+
+De Vercel-site kan beschermd blijven. De workflow gebruikt alleen de optionele bypass-secret als die al in GitHub Secrets staat; er wordt geen beveiligingsinstelling van Vercel aangepast. Als de site niet bereikbaar is voor de workflow, wordt er geen campagne verstuurd.
+
+Tijdelijke Gemini-fouten (408/429/500/502/503/504 of netwerkstoringen) krijgen maximaal vijf pogingen met oplopende wachttijd. Ongeldige sleutels of modelnamen worden niet opnieuw geprobeerd. De Brevo-campagne wordt vóór `sendNow` in Git geregistreerd. Bij een onzekere verzendstatus stopt de workflow; controleer dan eerst Brevo voordat je handmatig iets opnieuw verstuurt.

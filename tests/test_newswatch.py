@@ -177,7 +177,8 @@ class NewsletterTests(unittest.TestCase):
                 'digest': 'digest', 'campaignId': 7, 'dispatchRequested': True,
             })
             with patch.object(news, 'ROOT', root), patch.dict(os.environ, {
-                'GITHUB_ACTIONS': 'true', 'SITE_URL': 'https://example.com', 'VERCEL_DEPLOY_HOOK': ''
+                'GITHUB_ACTIONS': 'true', 'SITE_URL': 'https://example.com', 'VERCEL_DEPLOY_HOOK': '',
+                'BREVO_API_KEY': 'test', 'BREVO_SENDER_EMAIL': 'sender@example.com', 'BREVO_LIST_ID': '2'
             }), patch.object(news, 'request_json', return_value={'digest': 'digest'}), patch.object(
                 news, 'brevo', return_value={'status': 'draft'}
             ) as provider:
@@ -194,7 +195,7 @@ class NewsletterTests(unittest.TestCase):
             news.write_json(path, edition)
             with patch.object(news, 'ROOT', root), patch.dict(os.environ, {
                 'GITHUB_ACTIONS': 'true', 'SITE_URL': 'https://example.com', 'VERCEL_DEPLOY_HOOK': '',
-                'BREVO_SENDER_ID': '1', 'BREVO_LIST_ID': '2',
+                'BREVO_API_KEY': 'test', 'BREVO_SENDER_EMAIL': 'sender@example.com', 'BREVO_LIST_ID': '2',
             }), patch.object(news, 'request_json', return_value={'digest': 'digest'}), patch.object(
                 news, 'brevo', return_value={'id': 7}
             ) as provider, patch.object(news, 'persist', side_effect=RuntimeError('Push failed')):
