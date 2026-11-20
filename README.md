@@ -126,7 +126,7 @@ De workflow heeft `contents: write` nodig om de editie en verzendstatus in de pr
 ### Eerst veilig proberen
 
 1. Controleer de GitHub Actions Secrets en Variables hierboven. Deel geen secretwaarden in chat.
-2. Voer **Actions > Daily newsletter > Run workflow** uit. Handmatige uitvoeringen maken uitsluitend een voorbeeld en versturen nooit mail. Dit haalt feeds op, gebruikt Gemini en bewaart alleen een preview-artifact; er wordt niets gepubliceerd of verstuurd.
+2. Voer **Actions > Daily newsletter > Run workflow** uit met `send_now` uitgeschakeld. Dit haalt feeds op, gebruikt Gemini en bewaart alleen een preview-artifact; er wordt niets gepubliceerd of verstuurd. Wanneer je `send_now` bewust inschakelt, wordt de editie gepubliceerd en wordt de campagne echt naar de ingestelde Brevo-lijst gestuurd.
 3. Bekijk de artifact `newsletter-preview` en controleer de inhoud en bronlinks.
 4. Controleer de Brevo-lijst, de bevestigde afzender en accountlimieten; stuur zo nodig eerst vanuit Brevo een proef naar je eigen adres.
 5. Zet `BREVO_NEWSLETTER_ENABLED=true` en `WEBSITE_NEWSLETTER_ENABLED=true` pas na controle. Geplande uitvoeringen publiceren de editie, wachten totdat die op Vercel zichtbaar is en sturen daarna de campagne naar de Brevo-lijst. De oudere variabele `NEWSLETTER_ENABLED` activeert deze workflow niet.
