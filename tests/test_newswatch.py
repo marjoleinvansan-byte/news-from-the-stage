@@ -135,7 +135,7 @@ class NewsletterTests(unittest.TestCase):
                 news.summarize([self.candidate()])
 
     def test_quotes_and_long_summaries_are_rejected(self):
-        for summary in ['Een "verzonnen quote".', 'woord ' * 41, '<script>tekst</script>']:
+        for summary in ['Een "verzonnen quote".', 'woord ' * 56, '<script>tekst</script>']:
             with self.subTest(summary=summary), patch.dict(os.environ, {'GEMINI_MODEL': 'test', 'GEMINI_API_KEY': 'test'}), patch.object(
                 news, 'request_json', return_value=self.model_response([{'id': 0, 'summary': summary}])
             ):
