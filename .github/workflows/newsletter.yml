@@ -4,11 +4,7 @@ on:
     - cron: '0 8 * * *'
       timezone: Europe/Brussels
   workflow_dispatch:
-    inputs:
-      dry_run:
-        description: 'Preview only: no publication and no emails'
-        type: boolean
-        default: true
+
 permissions:
   contents: write
 concurrency:
@@ -16,7 +12,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   newsletter:
-    if: github.event_name == 'workflow_dispatch' || vars.NEWSLETTER_ENABLED == 'true'
+    if: github.event_name == 'workflow_dispatch' || vars.BREVO_NEWSLETTER_ENABLED == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
@@ -34,21 +30,23 @@ jobs:
       - name: Test logic without sending
         run: python -m unittest discover -s tests
       - name: Preview without email or publication
-        if: github.event_name == 'workflow_dispatch' && inputs.dry_run
+        if: github.event_name == 'workflow_dispatch'
         run: python newswatch.py
       - uses: actions/upload-artifact@v4
-        if: github.event_name == 'workflow_dispatch' && inputs.dry_run
+        if: github.event_name == 'workflow_dispatch'
         with:
           name: newsletter-preview
           path: work/newsletter-preview.json
       - name: Configure dispatch record author
-        if: github.event_name != 'workflow_dispatch' || !inputs.dry_run
+        if: github.event_name == 'schedule'
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-      - name: Send personal newsletter through Gmail
-        if: github.event_name != 'workflow_dispatch' || !inputs.dry_run
+      - name: Send daily Brevo newsletter
+        if: github.event_name == 'schedule'
         env:
-          EMAIL_FROM: ${{ secrets.EMAIL_FROM }}
-          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
-        run: python newswatch.py --gmail
+          BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
+          BREVO_SENDER_ID: ${{ vars.BREVO_SENDER_ID }}
+          BREVO_LIST_ID: ${{ vars.BREVO_LIST_ID }}
+          SITE_URL: ${{ vars.SITE_URL }}
+        run: python newswatch.py --brevo-daily
