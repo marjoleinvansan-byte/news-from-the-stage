@@ -101,7 +101,7 @@ De nieuwsbriefworkflow maakt dagelijks een editie, publiceert die als leesbaar J
 
 ### Bronnen en inhoud
 
-De workflow gebruikt vijf RSS/Atom-bronnen: VRT NWS, BBC Entertainment & Arts, Broadway News, The Guardian / Stage en Stageberry. VRT en BBC worden eerst gefilterd op musical- en theateronderwerpen. Gemini selecteert maximaal tien relevante berichten uit de afgelopen 24 uur en schrijft per bericht een Nederlandse samenvatting van drie tot vijf zinnen en maximaal 100 woorden, als de bron voldoende informatie bevat. De titels, bronvermeldingen en links komen uit de oorspronkelijke feeds. Er worden geen quotes of nieuwe feiten toegevoegd. De nieuwsbrief kan minder dan tien berichten bevatten of helemaal worden overgeslagen wanneer er niets relevants is.
+De workflow gebruikt vijf RSS/Atom-bronnen: VRT NWS, BBC Entertainment & Arts, Broadway News, The Guardian / Stage en Stageberry. VRT en BBC worden eerst gefilterd op musical- en theateronderwerpen. Gemini selecteert maximaal tien relevante berichten uit de afgelopen 24 uur en schrijft per bericht een Nederlandse samenvatting van drie tot vijf zinnen en maximaal 100 woorden, als de bron voldoende informatie bevat. Nieuwskoppen worden waar mogelijk naar het Nederlands vertaald; namen en titels van werken blijven behouden. De bronvermeldingen en links komen uit de oorspronkelijke feeds. Er worden geen quotes of nieuwe feiten toegevoegd. De nieuwsbrief kan minder dan tien berichten bevatten of helemaal worden overgeslagen wanneer er niets relevants is.
 
 Minstens drie feeds moeten bruikbare artikelen bevatten. Tijdelijke RSS- en Gemini-problemen krijgen een begrensd aantal pogingen. Campagnes worden niet automatisch opnieuw verzonden na een onzekere Brevo-respons, om dubbele mails te voorkomen.
 

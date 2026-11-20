@@ -150,6 +150,24 @@ class NewsletterTests(unittest.TestCase):
         self.assertEqual(items[0]['url'], self.candidate()['url'])
         self.assertEqual(items[0]['title'], self.candidate()['title'])
 
+    def test_translated_title_keeps_source_and_link(self):
+        selection = {'id': 0, 'title_nl': 'Nieuwe musical Havana gaat in première', 'summary': 'Een voorstelling gaat in première.'}
+        with patch.dict(os.environ, {'GEMINI_MODEL': 'test', 'GEMINI_API_KEY': 'test'}), patch.object(
+            news, 'request_json', return_value=self.model_response([selection])
+        ):
+            item = news.summarize([self.candidate()])[0]
+        self.assertEqual(item['title'], selection['title_nl'])
+        self.assertEqual(item['url'], self.candidate()['url'])
+        self.assertEqual(item['source'], self.candidate()['source'])
+
+    def test_invalid_translated_title_falls_back_to_original(self):
+        selection = {'id': 0, 'title_nl': '<script>bad</script>', 'summary': 'Een voorstelling gaat in première.'}
+        with patch.dict(os.environ, {'GEMINI_MODEL': 'test', 'GEMINI_API_KEY': 'test'}), patch.object(
+            news, 'request_json', return_value=self.model_response([selection])
+        ):
+            item = news.summarize([self.candidate()])[0]
+        self.assertEqual(item['title'], self.candidate()['title'])
+
     def test_unsafe_links_rejected(self):
         for url in ['javascript:alert(1)', 'https://user:secret@example.com', 'file:///tmp/test']:
             with self.assertRaises(ValueError):

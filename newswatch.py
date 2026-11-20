@@ -202,7 +202,10 @@ def summarize(candidates):
         'Rangschik op concrete nieuwswaarde: aankondigingen, casting, premières, sectorontwikkelingen. '
         'Geen algemeen film-, muziek-, tv-, politiek- of ander nieuws zonder duidelijke band met musicals of theater. '
         'Geen advertenties, oude artikelen, dubbele verhalen of verzonnen aanvulling. Streef naar spreiding over bronnen zonder relevante berichten te vervangen door opvulling. '
-        'Geef alleen JSON: {"items":[{"id":0,"summary":"..."}]}. '
+        'Geef alleen JSON: {"items":[{"id":0,"title_nl":"...","summary":"..."}]}. '
+        'Vertaal de nieuwskop naar natuurlijk Nederlands met behoud van betekenis en feiten. '
+        'Vertaal nooit eigennamen van personen, theaters, organisaties of evenementen, en vertaal nooit titels van musicals, toneelstukken of andere werken. '
+        'Neem de oorspronkelijke kop over als een correcte vertaling niet mogelijk is. '
         'Schrijf per bericht een heldere Nederlandse samenvatting van drie tot vijf zinnen en maximaal 100 woorden, op basis van uitsluitend de aangeleverde titel '
         'en RSS-omschrijving. Geef concrete informatie en relevante context die daadwerkelijk in de bron staan. '
         'Vul nooit op om een bepaald aantal woorden te halen; vermijd nietszeggende zinnen en herhaal de bronvermelding niet in de samenvatting. '
@@ -234,8 +237,11 @@ def summarize(candidates):
         original = source_by_id[identity]
         if not isinstance(summary, str) or not summary.strip() or len(summary.split()) > 100 or any(c in summary for c in '"“”«»<>'):
             raise ValueError('Invalid summary text')
+        translated = choice.get('title_nl')
+        if not isinstance(translated, str) or not translated.strip() or len(translated) > 300 or any(c in translated for c in '<>\n\r'):
+            translated = original['title']
         used.add(identity)
-        items.append({key: original[key] for key in ('title', 'url', 'source')} | {'summary': summary.strip()})
+        items.append({'title': translated.strip(), 'url': original['url'], 'source': original['source'], 'summary': summary.strip()})
     return items
 
 
