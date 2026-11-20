@@ -136,8 +136,12 @@ footer small { font-size: 11px; color: #e3d6fa; margin-top: 12px; }
 main > .newsletter-signup.section { max-width: 1296px; margin: 10px 5% 55px; padding: 32px; border-left: 7px solid var(--orange); }
 .newsletter-signup h2 { font-size: 29px; margin-top: 0; }
 .newsletter-signup p { font-size: 15px; line-height: 1.8; max-width: 650px; }
-.newsletter-overview { max-width: 750px; border-left: 3px solid var(--purple); padding-left: 16px; margin: 24px 0; }
-.newsletter-overview p { margin: 8px 0 0; }
+.newsletter-overview { padding: 32px; background: var(--purple-dark); color: white; border-radius: 14px; margin: 28px 0; }
+.newsletter-overview h2 { font-size: 29px; margin: 0 0 14px; }
+.newsletter-overview p { max-width: 750px; margin: 0 0 20px; }
+.newsletter-overview a { display: inline-block; color: white; font-weight: 700; border-bottom: 1px solid var(--orange); padding-bottom: 4px; }
+.newsletter-overview a:hover { color: var(--yellow); }
+.newsletter-overview a:focus-visible { outline-color: var(--yellow); }
 .newsletter-edition { margin-top: 45px; }
 .newsletter-edition > h2 { font-size: 32px; }
 .newsletter-edition article { padding: 25px 0; border-bottom: 1px solid var(--line); }
@@ -207,7 +211,7 @@ main > .newsletter-signup.section { max-width: 1296px; margin: 10px 5% 55px; pad
   .article-body { font-size: 16px; }
   .about-page { grid-template-columns: minmax(0, 1fr); gap: 25px; }
   .logo-figure { width: 100%; max-width: 330px; margin: 0 auto; }
-  .newsletter-signup, main > .newsletter-signup.section { padding: 24px; }
+  .newsletter-overview, .newsletter-signup, main > .newsletter-signup.section { padding: 24px; }
   main > .newsletter-signup.section { margin: 10px 6% 35px; }
   .newsletter-edition h3 { font-size: 21px; }
   footer { padding: 32px 6%; flex-wrap: wrap; align-items: flex-start; }

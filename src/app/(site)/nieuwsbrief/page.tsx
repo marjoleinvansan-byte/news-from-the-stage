@@ -12,11 +12,15 @@ export default async function NewsletterPage() {
       <p className="eyebrow">NIEUWS UIT DE THEATERWERELD</p>
       <h1>Nieuwsbrief</h1>
       <p className="intro">Ontdek wat er speelt in de wereld van musicals en theater.</p>
+      {latest && <section className="newsletter-overview" aria-labelledby="latest-title">
+        <h2 id="latest-title">Nieuwsbrief van {formatEditionDate(latest.date)}</h2>
+        {editionOverview(latest) && <p>{editionOverview(latest)}</p>}
+        <Link href={`/nieuwsbrief/${latest.date}`}>Lees de volledige editie <span aria-hidden="true">↗</span></Link>
+      </section>}
       <aside className="newsletter-signup" aria-labelledby="signup-title">
         <h2 id="signup-title">Ontvang de nieuwsbrief</h2>
         {signup ? <>
           <p>Ontvang het nieuws in je mailbox. Schrijf je in via het formulier en bevestig je e-mailadres.</p>
-          {latest && editionOverview(latest) && <div className="newsletter-overview"><strong>In de editie van {formatEditionDate(latest.date)}</strong><p>{editionOverview(latest)}</p></div>}
           <a className="button" href={signup} target="_blank" rel="noopener noreferrer">Schrijf je in <span>↗</span></a>
         </> : <p>Inschrijven is nog niet beschikbaar.</p>}
       </aside>
