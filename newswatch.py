@@ -191,9 +191,9 @@ def collect(now):
     return candidates
 
 
-def summarize(candidates):
+def summarize(candidates, include_overview=False):
     if not candidates:
-        return []
+        return ([], None) if include_overview else []
     model = required('GEMINI_MODEL')
     if not re.fullmatch(r'[a-zA-Z0-9.\-]+', model):
         raise ValueError('Invalid model name')
@@ -202,13 +202,12 @@ def summarize(candidates):
         'Rangschik op concrete nieuwswaarde: aankondigingen, casting, premières, sectorontwikkelingen. '
         'Geen algemeen film-, muziek-, tv-, politiek- of ander nieuws zonder duidelijke band met musicals of theater. '
         'Geen advertenties, oude artikelen, dubbele verhalen of verzonnen aanvulling. Streef naar spreiding over bronnen zonder relevante berichten te vervangen door opvulling. '
-        'Geef alleen JSON: {"items":[{"id":0,"title_nl":"...","summary":"...","teaser":"..."}]}. '
+        'Geef alleen JSON: {"items":[{"id":0,"title_nl":"...","summary":"..."}],"overview":"..."}. '
         'Vertaal de nieuwskop naar natuurlijk Nederlands met behoud van betekenis en feiten. '
         'Vertaal nooit eigennamen van personen, theaters, organisaties of evenementen, en vertaal nooit titels van musicals, toneelstukken of andere werken. '
         'Neem de oorspronkelijke kop over als een correcte vertaling niet mogelijk is. '
-        'Schrijf ook per bericht een afzonderlijk Nederlands voorproefje voor de website in twee of drie korte zinnen. '
-        'Maak nieuwsgierig naar de volledige nieuwsbrief, maar geef niet alle details of de uitkomst prijs. '
-        'Gebruik uitsluitend feiten uit de aangeleverde titel en RSS-omschrijving, zonder verzinsels, misleiding of loze opvulling. '
+        'Schrijf in overview één gezamenlijke Nederlandse samenvatting van het geselecteerde nieuws voor de website, in twee of drie korte zinnen in journalistieke stijl. '
+        'Geef een overzicht van de onderwerpen, zonder alle details prijs te geven. Gebruik alleen feiten uit de geselecteerde berichten, zonder verzinsels, misleiding of opvulling. '
         'Schrijf per bericht een heldere Nederlandse samenvatting van drie tot vijf zinnen en maximaal 100 woorden, op basis van uitsluitend de aangeleverde titel '
         'en RSS-omschrijving. Geef concrete informatie en relevante context die daadwerkelijk in de bron staan. '
         'Vul nooit op om een bepaald aantal woorden te halen; vermijd nietszeggende zinnen en herhaal de bronvermelding niet in de samenvatting. '
@@ -228,7 +227,8 @@ def summarize(candidates):
         {'x-goog-api-key': required('GEMINI_API_KEY')}, retry_safe=True, service='Gemini')
     text = ''.join(part.get('text', '') for part in result['candidates'][0]['content']['parts']
                    if not part.get('thought'))
-    selected = json.loads(text)['items']
+    response = json.loads(text)
+    selected = response['items']
     if not isinstance(selected, list) or len(selected) > 10:
         raise ValueError('Invalid summary response')
     source_by_id = {item['id']: item for item in candidates[:100]}
@@ -245,11 +245,11 @@ def summarize(candidates):
             translated = original['title']
         used.add(identity)
         item = {'title': translated.strip(), 'url': original['url'], 'source': original['source'], 'summary': summary.strip()}
-        teaser = choice.get('teaser')
-        if isinstance(teaser, str) and teaser.strip() and len(teaser) <= 500 and not any(c in teaser for c in '<>\n\r'):
-            item['teaser'] = teaser.strip()
         items.append(item)
-    return items
+    overview = response.get('overview')
+    if not isinstance(overview, str) or not overview.strip() or len(overview) > 600 or any(c in overview for c in '<>\n\r') or not items:
+        overview = None
+    return (items, overview.strip() if overview else None) if include_overview else items
 
 
 def write_json(path, value):
@@ -261,8 +261,10 @@ def prepare(output, now):
     if output.exists():
         print('Edition already exists; reusing it.')
         return
-    items = summarize(collect(now))
+    items, overview = summarize(collect(now), include_overview=True)
     edition = {'date': now.astimezone(BRUSSELS).date().isoformat(), 'generatedAt': now.isoformat(), 'items': items}
+    if overview:
+        edition['overview'] = overview
     edition['digest'] = hashlib.sha256(json.dumps(edition, sort_keys=True).encode()).hexdigest()
     write_json(output, edition)
     print(f'Prepared edition with {len(items)} items.')

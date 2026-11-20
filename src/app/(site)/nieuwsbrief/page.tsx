@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { editionTeaser, formatEditionDate, getNewsletters, subscriptionUrl } from '@/lib/newsletters';
+import { editionOverview, formatEditionDate, getNewsletters, subscriptionUrl } from '@/lib/newsletters';
 
 export const metadata = { title: 'Nieuwsbrief' };
 
@@ -16,21 +16,11 @@ export default async function NewsletterPage() {
         <h2 id="signup-title">Ontvang de nieuwsbrief</h2>
         {signup ? <>
           <p>Ontvang het nieuws in je mailbox. Schrijf je in via het formulier en bevestig je e-mailadres.</p>
+          {latest && editionOverview(latest) && <div className="newsletter-overview"><strong>In de editie van {formatEditionDate(latest.date)}</strong><p>{editionOverview(latest)}</p></div>}
           <a className="button" href={signup} target="_blank" rel="noopener noreferrer">Schrijf je in <span>↗</span></a>
         </> : <p>Inschrijven is nog niet beschikbaar.</p>}
       </aside>
       {!latest ? <p>Er zijn nog geen edities gepubliceerd.</p> : <>
-        <section className="newsletter-edition" aria-labelledby="latest-title">
-          <p className="eyebrow">EEN VOORPROEFJE</p>
-          <h2 id="latest-title">In de nieuwsbrief van {formatEditionDate(latest.date)}</h2>
-          <p>Een blik op het nieuws in de nieuwste editie.</p>
-          {latest.items.length === 0 ? <p>Geen nieuwe berichten gevonden in deze editie.</p> : latest.items.map(item => <article key={item.url}>
-            <small>{item.source}</small>
-            <h3>{item.title}</h3>
-            <p>{editionTeaser(latest, item) || 'Lees meer over dit bericht in de volledige editie.'}</p>
-          </article>)}
-          <Link className="text-link newsletter-read" href={`/nieuwsbrief/${latest.date}`}>Lees de volledige editie van {formatEditionDate(latest.date)} ↗</Link>
-        </section>
         <section className="newsletter-archive" aria-labelledby="archive-title">
           <p className="eyebrow">EERDER VERSCHENEN</p>
           <h2 id="archive-title">Nieuwsbriefarchief</h2>

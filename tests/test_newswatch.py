@@ -168,24 +168,30 @@ class NewsletterTests(unittest.TestCase):
             item = news.summarize([self.candidate()])[0]
         self.assertEqual(item['title'], self.candidate()['title'])
 
-    def test_teaser_is_saved_separately_from_email_summary(self):
-        selection = {'id': 0, 'summary': 'De volledige samenvatting.', 'teaser': 'Een première komt eraan. Lees er meer over in de nieuwsbrief.'}
+    def test_overview_is_separate_from_email_summary(self):
+        selection = {'id': 0, 'summary': 'De volledige samenvatting.'}
+        response = self.model_response([selection])
+        response['candidates'][0]['content']['parts'][0]['text'] = json.dumps({'items': [selection], 'overview': 'Er komt een première. Ook is er nieuws over theater.'})
         with patch.dict(os.environ, {'GEMINI_MODEL': 'test', 'GEMINI_API_KEY': 'test'}), patch.object(
-            news, 'request_json', return_value=self.model_response([selection])
+            news, 'request_json', return_value=response
         ):
-            item = news.summarize([self.candidate()])[0]
-        self.assertEqual(item['teaser'], selection['teaser'])
+            items, overview = news.summarize([self.candidate()], include_overview=True)
+        item = items[0]
+        self.assertEqual(overview, 'Er komt een première. Ook is er nieuws over theater.')
         email = news.email_html({'date': '2026-11-20', 'items': [item]})
         self.assertIn(selection['summary'], email)
-        self.assertNotIn(selection['teaser'], email)
+        self.assertNotIn(overview, email)
 
-    def test_invalid_teaser_does_not_block_newsletter(self):
-        selection = {'id': 0, 'summary': 'Een samenvatting.', 'teaser': '<script>bad</script>'}
+    def test_invalid_overview_does_not_block_newsletter(self):
+        selection = {'id': 0, 'summary': 'Een samenvatting.'}
+        response = self.model_response([selection])
+        response['candidates'][0]['content']['parts'][0]['text'] = json.dumps({'items': [selection], 'overview': '<script>bad</script>'})
         with patch.dict(os.environ, {'GEMINI_MODEL': 'test', 'GEMINI_API_KEY': 'test'}), patch.object(
-            news, 'request_json', return_value=self.model_response([selection])
+            news, 'request_json', return_value=response
         ):
-            item = news.summarize([self.candidate()])[0]
-        self.assertNotIn('teaser', item)
+            items, overview = news.summarize([self.candidate()], include_overview=True)
+        self.assertEqual(len(items), 1)
+        self.assertIsNone(overview)
 
     def test_unsafe_links_rejected(self):
         for url in ['javascript:alert(1)', 'https://user:secret@example.com', 'file:///tmp/test']:

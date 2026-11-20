@@ -136,6 +136,8 @@ footer small { font-size: 11px; color: #e3d6fa; margin-top: 12px; }
 main > .newsletter-signup.section { max-width: 1296px; margin: 10px 5% 55px; padding: 32px; border-left: 7px solid var(--orange); }
 .newsletter-signup h2 { font-size: 29px; margin-top: 0; }
 .newsletter-signup p { font-size: 15px; line-height: 1.8; max-width: 650px; }
+.newsletter-overview { max-width: 750px; border-left: 3px solid var(--purple); padding-left: 16px; margin: 24px 0; }
+.newsletter-overview p { margin: 8px 0 0; }
 .newsletter-edition { margin-top: 45px; }
 .newsletter-edition > h2 { font-size: 32px; }
 .newsletter-edition article { padding: 25px 0; border-bottom: 1px solid var(--line); }
