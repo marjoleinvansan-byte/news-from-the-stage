@@ -6,6 +6,7 @@ const nextConfig = {
   outputFileTracingIncludes: {
     '/api/nieuwsbrief/editie': ['./content/newsletters/**/*'],
     '/nieuwsbrief': ['./content/newsletters/**/*'],
+    '/nieuwsbrief/[datum]': ['./content/newsletters/**/*'],
   },
 };
 export default nextConfig;

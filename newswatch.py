@@ -202,10 +202,13 @@ def summarize(candidates):
         'Rangschik op concrete nieuwswaarde: aankondigingen, casting, premières, sectorontwikkelingen. '
         'Geen algemeen film-, muziek-, tv-, politiek- of ander nieuws zonder duidelijke band met musicals of theater. '
         'Geen advertenties, oude artikelen, dubbele verhalen of verzonnen aanvulling. Streef naar spreiding over bronnen zonder relevante berichten te vervangen door opvulling. '
-        'Geef alleen JSON: {"items":[{"id":0,"title_nl":"...","summary":"..."}]}. '
+        'Geef alleen JSON: {"items":[{"id":0,"title_nl":"...","summary":"...","teaser":"..."}]}. '
         'Vertaal de nieuwskop naar natuurlijk Nederlands met behoud van betekenis en feiten. '
         'Vertaal nooit eigennamen van personen, theaters, organisaties of evenementen, en vertaal nooit titels van musicals, toneelstukken of andere werken. '
         'Neem de oorspronkelijke kop over als een correcte vertaling niet mogelijk is. '
+        'Schrijf ook per bericht een afzonderlijk Nederlands voorproefje voor de website in twee of drie korte zinnen. '
+        'Maak nieuwsgierig naar de volledige nieuwsbrief, maar geef niet alle details of de uitkomst prijs. '
+        'Gebruik uitsluitend feiten uit de aangeleverde titel en RSS-omschrijving, zonder verzinsels, misleiding of loze opvulling. '
         'Schrijf per bericht een heldere Nederlandse samenvatting van drie tot vijf zinnen en maximaal 100 woorden, op basis van uitsluitend de aangeleverde titel '
         'en RSS-omschrijving. Geef concrete informatie en relevante context die daadwerkelijk in de bron staan. '
         'Vul nooit op om een bepaald aantal woorden te halen; vermijd nietszeggende zinnen en herhaal de bronvermelding niet in de samenvatting. '
@@ -241,7 +244,11 @@ def summarize(candidates):
         if not isinstance(translated, str) or not translated.strip() or len(translated) > 300 or any(c in translated for c in '<>\n\r'):
             translated = original['title']
         used.add(identity)
-        items.append({'title': translated.strip(), 'url': original['url'], 'source': original['source'], 'summary': summary.strip()})
+        item = {'title': translated.strip(), 'url': original['url'], 'source': original['source'], 'summary': summary.strip()}
+        teaser = choice.get('teaser')
+        if isinstance(teaser, str) and teaser.strip() and len(teaser) <= 500 and not any(c in teaser for c in '<>\n\r'):
+            item['teaser'] = teaser.strip()
+        items.append(item)
     return items
 
 

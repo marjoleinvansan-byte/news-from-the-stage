@@ -143,6 +143,14 @@ main > .newsletter-signup.section { max-width: 1296px; margin: 10px 5% 55px; pad
 .newsletter-edition h3 { font-size: 23px; line-height: 1.3; margin: 10px 0; }
 .newsletter-edition h3 a:hover { color: var(--purple); }
 .newsletter-edition p { font-size: 16px; line-height: 1.8; max-width: 750px; }
+.newsletter-edition article h2 { font-size: 23px; line-height: 1.3; letter-spacing: 0; margin: 10px 0; }
+.newsletter-read { margin-top: 25px; }
+.newsletter-date-label { margin-top: 35px; }
+.newsletter-archive { margin: 65px 0 40px; }
+.newsletter-archive ul { list-style: none; padding: 0; margin: 24px 0; border-top: 1px solid var(--line); }
+.newsletter-archive li { border-bottom: 1px solid var(--line); }
+.newsletter-archive li a { display: flex; justify-content: space-between; gap: 20px; padding: 18px 4px; color: var(--purple); font-weight: 700; }
+.newsletter-archive li a:hover { color: var(--purple-dark); background: var(--lavender); }
 @media (min-width: 1440px) {
   main > .newsletter-signup.section { margin-left: auto; margin-right: auto; }
 }

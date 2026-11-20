@@ -168,6 +168,25 @@ class NewsletterTests(unittest.TestCase):
             item = news.summarize([self.candidate()])[0]
         self.assertEqual(item['title'], self.candidate()['title'])
 
+    def test_teaser_is_saved_separately_from_email_summary(self):
+        selection = {'id': 0, 'summary': 'De volledige samenvatting.', 'teaser': 'Een première komt eraan. Lees er meer over in de nieuwsbrief.'}
+        with patch.dict(os.environ, {'GEMINI_MODEL': 'test', 'GEMINI_API_KEY': 'test'}), patch.object(
+            news, 'request_json', return_value=self.model_response([selection])
+        ):
+            item = news.summarize([self.candidate()])[0]
+        self.assertEqual(item['teaser'], selection['teaser'])
+        email = news.email_html({'date': '2026-11-20', 'items': [item]})
+        self.assertIn(selection['summary'], email)
+        self.assertNotIn(selection['teaser'], email)
+
+    def test_invalid_teaser_does_not_block_newsletter(self):
+        selection = {'id': 0, 'summary': 'Een samenvatting.', 'teaser': '<script>bad</script>'}
+        with patch.dict(os.environ, {'GEMINI_MODEL': 'test', 'GEMINI_API_KEY': 'test'}), patch.object(
+            news, 'request_json', return_value=self.model_response([selection])
+        ):
+            item = news.summarize([self.candidate()])[0]
+        self.assertNotIn('teaser', item)
+
     def test_unsafe_links_rejected(self):
         for url in ['javascript:alert(1)', 'https://user:secret@example.com', 'file:///tmp/test']:
             with self.assertRaises(ValueError):
