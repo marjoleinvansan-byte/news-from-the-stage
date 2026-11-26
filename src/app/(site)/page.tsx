@@ -9,13 +9,7 @@ export default async function Home() {
 
   return (
     <main id="main">
-      <section className="hero">
-        <div className="hero-copy">
-          <h1>News From<br/>The <em>Stage</em></h1>
-          <p>Een website over musicals, met nieuws, komende producties en fun facts.</p>
-          <Link className="button" href="/artikelen">Bekijk de artikelen <span>↗</span></Link>
-        </div>
-        {featured && (
+      {featured && <section className="hero">
           <Link className="hero-art" href={`/artikelen/${featured.slug}`}>
             {featured.entry.image ? <img className="article-photo" src={featured.entry.image} alt="" /> : <StageArt kind={featured.entry.visual}/>}
             <div className="hero-art-bottom">
@@ -24,8 +18,7 @@ export default async function Home() {
               <span>Lees het artikel <b>↗</b></span>
             </div>
           </Link>
-        )}
-      </section>
+      </section>}
       <section className="stories section">
         <div className="section-heading">
           <h2>Artikelen</h2>
