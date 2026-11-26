@@ -17,7 +17,7 @@ export async function getArticles() {
       fictional: entry.fictional,
       image: entry.image,
       imageAlt: entry.imageAlt,
-      visual: entry.visual,
+      visual: typeof entry.visual === 'string' ? entry.visual : 'stage',
     },
   })).sort((a, b) => (b.entry.date || '').localeCompare(a.entry.date || ''));
 }
