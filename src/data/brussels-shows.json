@@ -1,9 +1,13 @@
 {
   "gecontroleerd_op": "2026-11-24",
-  "opgehaald_op": "2026-11-24T16:23:09+00:00",
+  "opgehaald_op": "2026-11-26T16:15:09.554616+00:00",
+  "bron": "agenda.brussels / visit.brussels",
   "voorstellingen": [
     {
       "id": "5700026745",
+      "ids": [
+        "5700026745"
+      ],
       "titel": "Rimbaud - le spectacle musical",
       "locatie": "La Station des Rêveurs",
       "gemeente": "Schaarbeek",
@@ -23,6 +27,9 @@
     },
     {
       "id": "5700022029",
+      "ids": [
+        "5700022029"
+      ],
       "titel": "Tiramisu",
       "locatie": "Theater1150",
       "gemeente": "Sint-Pieters-Woluwe",
@@ -38,6 +45,9 @@
     },
     {
       "id": "597770",
+      "ids": [
+        "597770"
+      ],
       "titel": "Theater: Papieren man",
       "locatie": "GC Nohva",
       "gemeente": "Neder-Over-Heembeek",
@@ -53,6 +63,9 @@
     },
     {
       "id": "5700028036",
+      "ids": [
+        "5700028036"
+      ],
       "titel": "Entre nous - comédie musicale improvisée",
       "locatie": "Le Trac (La Plume Persée)",
       "gemeente": "Oudergem",
@@ -77,6 +90,9 @@
     },
     {
       "id": "5700029365",
+      "ids": [
+        "5700029365"
+      ],
       "titel": "Secrets - Pièce de théâtre improvisée",
       "locatie": "Le Petit Chapeau Rond Rouge",
       "gemeente": "Etterbeek",
@@ -92,6 +108,10 @@
     },
     {
       "id": "597327",
+      "ids": [
+        "597327",
+        "597328"
+      ],
       "titel": "KIDSfabriek × theater Ik wil naar huis (2+)",
       "locatie": "GC Pianofabriek",
       "gemeente": "Sint-Gillis",
@@ -112,6 +132,9 @@
     },
     {
       "id": "592760",
+      "ids": [
+        "592760"
+      ],
       "titel": "I’m Fine • Tatiana Frolova KnAM Théâtre",
       "locatie": "Théâtre National Wallonie-Bruxelles",
       "gemeente": "Brussel",
@@ -143,6 +166,9 @@
     },
     {
       "id": "594792",
+      "ids": [
+        "594792"
+      ],
       "titel": "Zeg maar dag (4+) - Maas theater & dans",
       "locatie": "GC Essegem",
       "gemeente": "Jette",
@@ -158,6 +184,9 @@
     },
     {
       "id": "593302",
+      "ids": [
+        "593302"
+      ],
       "titel": "Familietheater: Willy",
       "locatie": "GC De Zeyp",
       "gemeente": "Ganshoren",
@@ -173,6 +202,9 @@
     },
     {
       "id": "5700027541",
+      "ids": [
+        "5700027541"
+      ],
       "titel": "Crime et châtiment - Théâtre d'objets",
       "locatie": "Le Fourquet (Archipel 19)",
       "gemeente": "Sint-Agatha-Berchem",
@@ -189,6 +221,9 @@
     },
     {
       "id": "591966",
+      "ids": [
+        "591966"
+      ],
       "titel": "LA LEGENDE DE MONTE-CRISTO, Le Musical",
       "locatie": "Vorst Nationaal",
       "gemeente": "Vorst",
@@ -204,6 +239,9 @@
     },
     {
       "id": "592772",
+      "ids": [
+        "592772"
+      ],
       "titel": "NEANDERTHAL Histoire(s) du Théâtre VIII • Back to Back Theatre",
       "locatie": "Théâtre National Wallonie-Bruxelles",
       "gemeente": "Brussel",
