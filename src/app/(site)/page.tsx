@@ -19,7 +19,7 @@ export default async function Home() {
           <Link className="hero-art" href={`/artikelen/${featured.slug}`}>
             <StageArt kind={featured.entry.visual}/>
             <div className="hero-art-bottom">
-              <span className="pill">FICTIEF VOORBEELD</span>
+              {featured.entry.fictional && <span className="pill">FICTIEF VOORBEELD</span>}
               <h2>{featured.entry.title}</h2>
               <span>Lees het artikel <b>↗</b></span>
             </div>
@@ -31,7 +31,6 @@ export default async function Home() {
           <h2>Artikelen</h2>
           <Link className="text-link" href="/artikelen">Alle artikelen ↗</Link>
         </div>
-        <p className="demo-note">Deze eerste versie bevat drie fictieve voorbeeldartikelen.</p>
         <div className="article-grid">
           {articles.map(article => <ArticleCard key={article.slug} article={article}/>)}
         </div>
