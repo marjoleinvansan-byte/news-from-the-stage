@@ -1,0 +1,40 @@
+name: Brusselse voorstellingen bijwerken
+on:
+  schedule:
+    - cron: '15 6 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: brussels-shows
+  cancel-in-progress: false
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      BRUSSELS_CONSUMER_KEY: ${{ secrets.BRUSSELS_CONSUMER_KEY }}
+      BRUSSELS_CONSUMER_SECRET: ${{ secrets.BRUSSELS_CONSUMER_SECRET }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Test de selectie en de gegevensverversing
+        run: |
+          python -m unittest discover -s tests -p 'test_brussels*.py'
+      - name: Ververs de gegevens
+        run: python brussels_refresh.py
+      - name: Bewaar de bijgewerkte websitegegevens
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add src/data/brussels-shows.json
+          if git diff --cached --quiet; then
+            echo 'Geen wijzigingen in de gegevens.'
+          else
+            git commit -m 'Update Brussels performance data'
+            git push origin "HEAD:${{ github.event.repository.default_branch }}"
+          fi

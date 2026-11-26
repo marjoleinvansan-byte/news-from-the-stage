@@ -1,0 +1,78 @@
+{
+  "gecontroleerd_op": "2026-11-24",
+  "steden": [
+    {
+      "naam": "Londen · West End",
+      "bron": "Official London Theatre en de theaters",
+      "producties": [
+        {
+          "titel": "Wicked",
+          "soort": "Musical",
+          "locatie": "Apollo Victoria Theatre",
+          "periode": "Bij controle te boeken tot 30 mei 2027",
+          "zichtbaar_tot": "2027-05-30",
+          "bronlink": "https://officiallondontheatre.com/news/20-years-of-wicked-in-the-west-end/"
+        },
+        {
+          "titel": "The Lion King",
+          "soort": "Musical",
+          "locatie": "Lyceum Theatre",
+          "periode": "Bij controle te boeken tot 25 juli 2027",
+          "zichtbaar_tot": "2027-07-25",
+          "bronlink": "https://officiallondontheatre.com/show/disneys-the-lion-king-92712/"
+        },
+        {
+          "titel": "Les Misérables",
+          "soort": "Musical",
+          "locatie": "Sondheim Theatre",
+          "periode": "Bij controle te boeken tot 2 oktober 2027",
+          "zichtbaar_tot": "2027-10-02",
+          "bronlink": "https://london.lesmis.com/faqs/"
+        }
+      ]
+    },
+    {
+      "naam": "New York · Broadway",
+      "bron": "Internet Broadway Database (IBDB)",
+      "producties": [
+        {
+          "titel": "Hamilton",
+          "soort": "Musical",
+          "locatie": "Richard Rodgers Theatre",
+          "periode": "Lopend bij controle",
+          "bronlink": "https://www.ibdb.com/broadway-production/hamilton-499521"
+        },
+        {
+          "titel": "The Lion King",
+          "soort": "Musical",
+          "locatie": "Minskoff Theatre",
+          "periode": "Lopend bij controle",
+          "bronlink": "https://www.ibdb.com/broadway-production/the-lion-king-4761/"
+        },
+        {
+          "titel": "The Outsiders",
+          "soort": "Musical",
+          "locatie": "Bernard B. Jacobs Theatre",
+          "periode": "Lopend bij controle",
+          "bronlink": "https://www.ibdb.com/broadway-production/the-outsiders-537824"
+        },
+        {
+          "titel": "Other Desert Cities",
+          "soort": "Toneel",
+          "locatie": "Hudson Theatre",
+          "periode": "Gepland tot 17 januari 2027",
+          "zichtbaar_tot": "2027-01-17",
+          "bronlink": "https://www.ibdb.com/broadway-production/other-desert-cities-547027"
+        },
+        {
+          "titel": "A Few Good Men",
+          "soort": "Toneel",
+          "locatie": "Vivian Beaumont Theater",
+          "periode": "Gepland tot 10 januari 2027",
+          "zichtbaar_tot": "2027-01-10",
+          "bronlink": "https://www.ibdb.com/broadway-production/a-few-good-men-547369"
+        }
+      ]
+    }
+  ]
+}

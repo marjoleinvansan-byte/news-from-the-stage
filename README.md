@@ -95,6 +95,16 @@ npm run build
 
 De Vercel-deployment, GitHub App en online autorisatietest vereisen toegang tot de accounts en zijn niet automatisch voltooid door het schrijven van deze code.
 
+## Voorstellingen: dagelijkse Brusselse gegevens
+
+Het overzicht op `Binnenkort` gebruikt voor Brussel `src/data/brussels-shows.json`. Het script `brussels_refresh.py` vraagt met OAuth client credentials een tijdelijke toegangscode aan, haalt de Brusselse gegevens op en werkt de lijst bij. De workflow `Brusselse voorstellingen bijwerken` draait dagelijks om 06:15 UTC en is ook handmatig te starten. GitHub kan geplande taken vertragen.
+
+Stel onder **Settings > Secrets and variables > Actions > Secrets** twee repository-secrets in met de Consumer Key en Consumer Secret van de Brussels API-applicatie: `BRUSSELS_CONSUMER_KEY` en `BRUSSELS_CONSUMER_SECRET`. Gebruik de sleutelset die op de agenda.brussels-API geabonneerd is; deel de waarden niet in de chat en commit ze niet. De websitepagina, Python-scripts, tests, momentopname en workflow moeten op de standaardbranch staan voordat de workflow werkt.
+
+De taak voert eerst de Brusselse tests uit. Na een succesvolle verversing schrijft hij alleen de websitegegevens naar GitHub; de verbonden Vercel-deployment moet die wijziging vervolgens verwerken. Controleer de eerste handmatige uitvoering én de resulterende Vercel-deployment. Bij een fout, een lege lijst of een onverwacht sterke daling blijft de laatste lijst bewaard en faalt de workflow. GitHub Actions heeft schrijfrechten op de repository nodig; eventuele branchbescherming kan dit verhinderen.
+
+De automatische selectie is onvolledig en geen vervanging voor redactionele controle. De pagina toont wanneer de Brusselse gegevens zijn opgehaald, zonder nieuwe resultaten als redactioneel gecontroleerd voor te stellen. Londen en Broadway blijven afzonderlijke handmatige momentopnames: er is nog geen London Theatre Direct-sleutel en IBDB staat automatisch verzamelen zonder toestemming niet toe. Er is nog geen automatische import voor deze steden.
+
 ## Nieuwsbrief: verzending via Brevo
 
 De nieuwsbriefworkflow maakt dagelijks een editie, publiceert die als leesbaar JSON-bestand in `content/newsletters/`, laat de Git-push de Vercel-deployment starten en stuurt daarna via Brevo een campagne naar de ingestelde inschrijvingslijst. De bestaande Brevo-inschrijfpagina blijft op de nieuwsbriefpagina staan. De automatische workflow verstuurt niet via Gmail.

@@ -1,0 +1,233 @@
+{
+  "gecontroleerd_op": "2026-11-24",
+  "opgehaald_op": "2026-11-24T16:23:09+00:00",
+  "voorstellingen": [
+    {
+      "id": "5700026745",
+      "titel": "Rimbaud - le spectacle musical",
+      "locatie": "La Station des Rêveurs",
+      "gemeente": "Schaarbeek",
+      "postcode": "1030",
+      "adres": "Prinses Elisabethplein, 5",
+      "speeldata": [
+        {
+          "datum": "2026-11-27",
+          "aanvang": "20:00:00"
+        },
+        {
+          "datum": "2026-11-28",
+          "aanvang": "20:00:00"
+        }
+      ],
+      "bronlink": "https://www.lacompagniedesreveurs.com/nl/agenda"
+    },
+    {
+      "id": "5700022029",
+      "titel": "Tiramisu",
+      "locatie": "Theater1150",
+      "gemeente": "Sint-Pieters-Woluwe",
+      "postcode": "1150",
+      "adres": "Charles Thielemanslaan, 93",
+      "speeldata": [
+        {
+          "datum": "2026-11-30",
+          "aanvang": "20:15:00"
+        }
+      ],
+      "bronlink": "https://kunstencultuur.woluwe1150.be/agenda/tiramisu-theater-arsenaal/"
+    },
+    {
+      "id": "597770",
+      "titel": "Theater: Papieren man",
+      "locatie": "GC Nohva",
+      "gemeente": "Neder-Over-Heembeek",
+      "postcode": "1120",
+      "adres": "Peter Benoitplein, 22",
+      "speeldata": [
+        {
+          "datum": "2026-12-16",
+          "aanvang": "16:15:00"
+        }
+      ],
+      "bronlink": "https://tickets.vgc.be/activity/indexnocredit?Activity_page=30&codes=&entity="
+    },
+    {
+      "id": "5700028036",
+      "titel": "Entre nous - comédie musicale improvisée",
+      "locatie": "Le Trac (La Plume Persée)",
+      "gemeente": "Oudergem",
+      "postcode": "1160",
+      "adres": "Albert Meunierstraat, 110",
+      "speeldata": [
+        {
+          "datum": "2027-01-13",
+          "aanvang": "20:00:00"
+        },
+        {
+          "datum": "2027-03-17",
+          "aanvang": "20:00:00"
+        },
+        {
+          "datum": "2027-05-19",
+          "aanvang": "20:00:00"
+        }
+      ],
+      "bronlink": "https://allezgo.be/theatres-et-spectacles/entre-nous-comedie-musicale-improvisee/",
+      "opmerking": "Data en uren zijn nog niet rechtstreeks bij de zaal bevestigd."
+    },
+    {
+      "id": "5700029365",
+      "titel": "Secrets - Pièce de théâtre improvisée",
+      "locatie": "Le Petit Chapeau Rond Rouge",
+      "gemeente": "Etterbeek",
+      "postcode": "1040",
+      "adres": "rue Père Eudore Devroye, 12",
+      "speeldata": [
+        {
+          "datum": "2027-01-24",
+          "aanvang": "18:00:00"
+        }
+      ],
+      "bronlink": "https://lepetitchapeaurondrouge.be/?usc_month=2027-01"
+    },
+    {
+      "id": "597327",
+      "titel": "KIDSfabriek × theater Ik wil naar huis (2+)",
+      "locatie": "GC Pianofabriek",
+      "gemeente": "Sint-Gillis",
+      "postcode": "1060",
+      "adres": "Fortstraat, 35",
+      "speeldata": [
+        {
+          "datum": "2027-01-30",
+          "aanvang": "15:00:00"
+        },
+        {
+          "datum": "2027-01-30",
+          "aanvang": "17:00:00"
+        }
+      ],
+      "bronlink": "https://www.pianofabriek.be/activiteiten/kidsfabriek-theater-ik-wil-naar-huis-2-1700",
+      "extra_bronlink": "https://www.pianofabriek.be/activiteiten/kidsfabriek-theater-ik-wil-naar-huis-2-1500"
+    },
+    {
+      "id": "592760",
+      "titel": "I’m Fine • Tatiana Frolova KnAM Théâtre",
+      "locatie": "Théâtre National Wallonie-Bruxelles",
+      "gemeente": "Brussel",
+      "postcode": "1000",
+      "adres": "Emile Jacqmainlaan 111-115",
+      "speeldata": [
+        {
+          "datum": "2027-02-02",
+          "aanvang": "20:15:00"
+        },
+        {
+          "datum": "2027-02-03",
+          "aanvang": "19:15:00"
+        },
+        {
+          "datum": "2027-02-04",
+          "aanvang": "20:15:00"
+        },
+        {
+          "datum": "2027-02-05",
+          "aanvang": "20:15:00"
+        },
+        {
+          "datum": "2027-02-06",
+          "aanvang": "18:15:00"
+        }
+      ],
+      "bronlink": "https://www.theatrenational.be/fr/activities/4680-i-m-fine-o-tatiana-frolova-knam-theatre"
+    },
+    {
+      "id": "594792",
+      "titel": "Zeg maar dag (4+) - Maas theater & dans",
+      "locatie": "GC Essegem",
+      "gemeente": "Jette",
+      "postcode": "1090",
+      "adres": "Leopold I-straat 329",
+      "speeldata": [
+        {
+          "datum": "2027-03-14",
+          "aanvang": "13:30:00"
+        }
+      ],
+      "bronlink": "https://tickets.vgc.be/ticketingActivity/subscribe/ESS2627_familietheater1403"
+    },
+    {
+      "id": "593302",
+      "titel": "Familietheater: Willy",
+      "locatie": "GC De Zeyp",
+      "gemeente": "Ganshoren",
+      "postcode": "1083",
+      "adres": "Zeypstraat 47",
+      "speeldata": [
+        {
+          "datum": "2027-03-21",
+          "aanvang": "10:00:00"
+        }
+      ],
+      "bronlink": "https://tickets.vgc.be/dezeyp/ticketingActivity/subscribe?id=GCZEY_WILLY210327"
+    },
+    {
+      "id": "5700027541",
+      "titel": "Crime et châtiment - Théâtre d'objets",
+      "locatie": "Le Fourquet (Archipel 19)",
+      "gemeente": "Sint-Agatha-Berchem",
+      "postcode": "1082",
+      "adres": "Kerkplein, 15",
+      "speeldata": [
+        {
+          "datum": "2027-03-25",
+          "aanvang": "20:00:00"
+        }
+      ],
+      "bronlink": "https://archipel19.be/produit/crime-chatiment/",
+      "opmerking": "De zaal vermeldt een tegenstrijdige weekdag bij de datum; controleer voor je vertrekt."
+    },
+    {
+      "id": "591966",
+      "titel": "LA LEGENDE DE MONTE-CRISTO, Le Musical",
+      "locatie": "Vorst Nationaal",
+      "gemeente": "Vorst",
+      "postcode": "1190",
+      "adres": "Victor Rousseaulaan 208",
+      "speeldata": [
+        {
+          "datum": "2027-05-20",
+          "aanvang": "20:00:00"
+        }
+      ],
+      "bronlink": "https://www.forest-national.be/fr/evenement/la-legende-de-monte-cristo-le-musical-314785ff"
+    },
+    {
+      "id": "592772",
+      "titel": "NEANDERTHAL Histoire(s) du Théâtre VIII • Back to Back Theatre",
+      "locatie": "Théâtre National Wallonie-Bruxelles",
+      "gemeente": "Brussel",
+      "postcode": "1000",
+      "adres": "Emile Jacqmainlaan 111-115",
+      "speeldata": [
+        {
+          "datum": "2027-05-27",
+          "aanvang": "20:00:00"
+        },
+        {
+          "datum": "2027-05-28",
+          "aanvang": "20:00:00"
+        },
+        {
+          "datum": "2027-05-29",
+          "aanvang": "15:00:00"
+        },
+        {
+          "datum": "2027-05-29",
+          "aanvang": "20:00:00"
+        }
+      ],
+      "bronlink": "https://www.theatrenational.be/fr/activities/4691-neanderthal-histoires-du-theatre-viii-o-back-to-back-theatre"
+    }
+  ]
+}
