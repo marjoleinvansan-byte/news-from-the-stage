@@ -17,7 +17,7 @@ export default async function Home() {
         </div>
         {featured && (
           <Link className="hero-art" href={`/artikelen/${featured.slug}`}>
-            <StageArt kind={featured.entry.visual}/>
+            {featured.entry.image ? <img className="article-photo" src={featured.entry.image} alt="" /> : <StageArt kind={featured.entry.visual}/>}
             <div className="hero-art-bottom">
               {featured.entry.fictional && <span className="pill">FICTIEF VOORBEELD</span>}
               <h2>{featured.entry.title}</h2>

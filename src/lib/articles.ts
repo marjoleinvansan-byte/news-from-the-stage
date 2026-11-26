@@ -15,6 +15,8 @@ export async function getArticles() {
       excerpt: entry.excerpt,
       date: entry.date,
       fictional: entry.fictional,
+      image: entry.image,
+      imageAlt: entry.imageAlt,
       visual: entry.visual,
     },
   })).sort((a, b) => (b.entry.date || '').localeCompare(a.entry.date || ''));
