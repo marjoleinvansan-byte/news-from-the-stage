@@ -9,7 +9,8 @@ export default async function Home() {
 
   return (
     <main id="main">
-      {featured && <section className="hero">
+      <section className="hero">
+        {featured && (
           <Link className="hero-art" href={`/artikelen/${featured.slug}`}>
             {featured.entry.image ? <img className="article-photo" src={featured.entry.image} alt="" /> : <StageArt kind={featured.entry.visual}/>}
             <div className="hero-art-bottom">
@@ -18,17 +19,8 @@ export default async function Home() {
               <span>Lees het artikel <b>↗</b></span>
             </div>
           </Link>
-      </section>}
-      <section className="stories section">
-        <div className="section-heading">
-          <h2>Artikelen</h2>
-          <Link className="text-link" href="/artikelen">Alle artikelen ↗</Link>
-        </div>
-        <div className="article-grid">
-          {articles.map(article => <ArticleCard key={article.slug} article={article}/>)}
-        </div>
-      </section>
-      <section className="section broadway-stats" aria-labelledby="broadway-heading">
+        )}
+      <section className="broadway-stats" aria-labelledby="broadway-heading">
         <div className="broadway-stats-box">
           <span className="eyebrow">BROADWAY IN CIJFERS</span>
           <h2 id="broadway-heading">Een week op Broadway</h2>
@@ -39,6 +31,16 @@ export default async function Home() {
             <div><dt>Bruto ticketopbrengst</dt><dd>$ 40.374.391</dd></div>
           </dl>
           <p className="broadway-stats-source">Bron: <a href="https://www.broadwayworld.com/article/Broadway-Grosses-Week-Ending-112226-20261124">BroadwayWorld</a>, op basis van cijfers van The Broadway League. Deze cijfers worden handmatig bijgewerkt.</p>
+        </div>
+      </section>
+      </section>
+      <section className="stories section">
+        <div className="section-heading">
+          <h2>Artikelen</h2>
+          <Link className="text-link" href="/artikelen">Alle artikelen ↗</Link>
+        </div>
+        <div className="article-grid">
+          {articles.map(article => <ArticleCard key={article.slug} article={article}/>)}
         </div>
       </section>
       <section className="section newsletter-signup"><h2>Nieuwsbrief</h2><p>Nieuws over musicals en theater, met links naar de originele artikelen.</p><Link className="button" href="/nieuwsbrief">Bekijk de nieuwsbrief <span>↗</span></Link></section>

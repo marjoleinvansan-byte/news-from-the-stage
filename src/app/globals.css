@@ -282,3 +282,17 @@ main > .newsletter-signup.section { max-width: 1296px; margin: 10px 5% 55px; pad
 .broadway-stats-grid dd { margin: 8px 0 0; font-size: clamp(25px, 3vw, 36px); font-weight: 800; color: var(--purple-dark); }
 .broadway-stats-source { color: var(--muted); font-size: 13px; margin: 24px 0 0; }
 .broadway-stats-source a { color: var(--purple-dark); text-decoration: underline; font-weight: 700; }
+/* Compacte cijfers naast het uitgelichte artikel. */
+.hero { grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr); gap: 24px; align-items: stretch; }
+.hero-art { min-height: 390px; }
+.broadway-stats-box { height: 100%; padding: 26px; }
+.broadway-stats h2 { font-size: 25px; line-height: 1.15; margin: 10px 0; }
+.broadway-stats-date { font-size: 13px; margin-bottom: 14px; }
+.broadway-stats-grid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.broadway-stats-grid > div { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding-top: 9px; }
+.broadway-stats-grid dd { font-size: clamp(20px, 2vw, 26px); margin: 0; text-align: right; }
+.broadway-stats-source { margin-top: 16px; line-height: 1.5; }
+@media (max-width: 700px) {
+  .hero { grid-template-columns: minmax(0, 1fr); }
+  .hero-art { min-height: 320px; }
+}
