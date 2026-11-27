@@ -1,6 +1,6 @@
 {
   "gecontroleerd_op": "2026-11-24",
-  "opgehaald_op": "2026-11-26T16:15:09.554616+00:00",
+  "opgehaald_op": "2026-11-27T07:31:37.310426+00:00",
   "bron": "agenda.brussels / visit.brussels",
   "voorstellingen": [
     {
@@ -60,6 +60,28 @@
         }
       ],
       "bronlink": "https://tickets.vgc.be/activity/indexnocredit?Activity_page=30&codes=&entity="
+    },
+    {
+      "id": "597652",
+      "ids": [
+        "597652"
+      ],
+      "titel": "Keur Mame Boye • TOF Théâtre",
+      "locatie": "Théâtre National Wallonie-Bruxelles",
+      "gemeente": "Brussel",
+      "postcode": "1000",
+      "adres": "Emile Jacqmainlaan, 111",
+      "speeldata": [
+        {
+          "datum": "2026-12-28",
+          "aanvang": "19:30:00"
+        },
+        {
+          "datum": "2026-12-28",
+          "aanvang": "21:30:00"
+        }
+      ],
+      "bronlink": "https://visit.brussels/nl/visitors/agenda/event-detail.597652"
     },
     {
       "id": "5700028036",
