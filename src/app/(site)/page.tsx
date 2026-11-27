@@ -28,6 +28,19 @@ export default async function Home() {
           {articles.map(article => <ArticleCard key={article.slug} article={article}/>)}
         </div>
       </section>
+      <section className="section broadway-stats" aria-labelledby="broadway-heading">
+        <div className="broadway-stats-box">
+          <span className="eyebrow">BROADWAY IN CIJFERS</span>
+          <h2 id="broadway-heading">Een week op Broadway</h2>
+          <p className="broadway-stats-date">Week tot en met 22 november 2026</p>
+          <dl className="broadway-stats-grid">
+            <div><dt>Producties</dt><dd>38</dd></div>
+            <div><dt>Bezoeken</dt><dd>313.587</dd></div>
+            <div><dt>Bruto ticketopbrengst</dt><dd>$ 40.374.391</dd></div>
+          </dl>
+          <p className="broadway-stats-source">Bron: <a href="https://www.broadwayworld.com/article/Broadway-Grosses-Week-Ending-112226-20261124">BroadwayWorld</a>, op basis van cijfers van The Broadway League. Deze cijfers worden handmatig bijgewerkt.</p>
+        </div>
+      </section>
       <section className="section newsletter-signup"><h2>Nieuwsbrief</h2><p>Nieuws over musicals en theater, met links naar de originele artikelen.</p><Link className="button" href="/nieuwsbrief">Bekijk de nieuwsbrief <span>↗</span></Link></section>
     </main>
   );

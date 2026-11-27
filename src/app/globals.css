@@ -272,3 +272,13 @@ main > .newsletter-signup.section { max-width: 1296px; margin: 10px 5% 55px; pad
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; scroll-behavior: auto !important; }
 }
+
+/* Weekly Broadway figures */
+.broadway-stats-box { background: var(--lavender); border: 1px solid var(--line); border-radius: 16px; padding: clamp(24px, 4vw, 44px); }
+.broadway-stats-date { color: var(--muted); margin-bottom: 24px; }
+.broadway-stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 18px; margin: 0; }
+.broadway-stats-grid > div { border-top: 2px solid var(--purple); padding-top: 15px; }
+.broadway-stats-grid dt { font-size: 14px; color: var(--muted); }
+.broadway-stats-grid dd { margin: 8px 0 0; font-size: clamp(25px, 3vw, 36px); font-weight: 800; color: var(--purple-dark); }
+.broadway-stats-source { color: var(--muted); font-size: 13px; margin: 24px 0 0; }
+.broadway-stats-source a { color: var(--purple-dark); text-decoration: underline; font-weight: 700; }
