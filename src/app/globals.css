@@ -296,3 +296,9 @@ main > .newsletter-signup.section { max-width: 1296px; margin: 10px 5% 55px; pad
   .hero { grid-template-columns: minmax(0, 1fr); }
   .hero-art { min-height: 320px; }
 }
+.theatre-figures-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 20px; }
+.theatre-figure-card { background: white; border: 1px solid var(--line); border-radius: 13px; padding: 24px; }
+.theatre-figure-card h3 { margin-bottom: 12px; }
+.theatre-figure-number { color: var(--purple-dark); font-size: 32px; line-height: 1.2; font-weight: 800; margin-bottom: 10px; }
+.theatre-figure-source { color: var(--muted); font-size: 13px; line-height: 1.6; }
+.theatre-figure-source a { color: var(--purple-dark); text-decoration: underline; font-weight: 700; }

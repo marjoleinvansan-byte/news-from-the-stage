@@ -29,6 +29,8 @@ export default async function Home() {
             <div><dt>Producties</dt><dd>38</dd></div>
             <div><dt>Bezoeken</dt><dd>313.587</dd></div>
             <div><dt>Bruto ticketopbrengst</dt><dd>$ 40.374.391</dd></div>
+            <div><dt>Bezettingsgraad</dt><dd>89,3%</dd></div>
+            <div><dt>Gemiddelde ticketprijs</dt><dd>$ 128,75</dd></div>
           </dl>
           <p className="broadway-stats-source">Bron: <a href="https://www.broadwayworld.com/article/Broadway-Grosses-Week-Ending-112226-20261124">BroadwayWorld</a>, op basis van cijfers van The Broadway League. Deze cijfers worden handmatig bijgewerkt.</p>
         </div>
@@ -42,6 +44,25 @@ export default async function Home() {
         <div className="article-grid">
           {articles.map(article => <ArticleCard key={article.slug} article={article}/>)}
         </div>
+      </section>
+      <section className="section theatre-figures" aria-labelledby="theatre-figures-heading">
+        <span className="eyebrow">THEATER IN CIJFERS</span>
+        <h2 id="theatre-figures-heading">Van Vlaanderen tot Londen</h2>
+        <div className="theatre-figures-grid">
+          <article className="theatre-figure-card">
+            <h3>Londen</h3>
+            <p className="theatre-figure-number">17,6 miljoen</p>
+            <p>bezoeken aan West End-theaters in 2025.</p>
+            <p className="theatre-figure-source">Bron: <a href="https://www.akauk.com/our-key-takeaways-from-the-society-of-london-theatre-2026-report/">AKA</a>, over het rapport van SOLT en UK Theatre.</p>
+          </article>
+          <article className="theatre-figure-card">
+            <h3>Vlaanderen</h3>
+            <p className="theatre-figure-number">89%</p>
+            <p>van de volwassenen in het Vlaamse Gewest nam in het najaar van 2025 deel aan minstens één van elf onderzochte culturele activiteiten. Dit gaat over meer dan theater.</p>
+            <p className="theatre-figure-source">Bron: <a href="https://www.vlaanderen.be/statistiek-vlaanderen/cultuur-en-vrije-tijd/cultuurparticipatie">Statistiek Vlaanderen</a>.</p>
+          </article>
+        </div>
+        <p className="theatre-figure-source">De cijfers voor Londen en Vlaanderen hebben een andere meetbasis en zijn niet rechtstreeks vergelijkbaar. Ze worden handmatig bijgewerkt.</p>
       </section>
       <section className="section newsletter-signup"><h2>Nieuwsbrief</h2><p>Nieuws over musicals en theater, met links naar de originele artikelen.</p><Link className="button" href="/nieuwsbrief">Bekijk de nieuwsbrief <span>↗</span></Link></section>
     </main>
