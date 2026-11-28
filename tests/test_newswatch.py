@@ -78,8 +78,8 @@ class NewsletterTests(unittest.TestCase):
             with self.assertRaises(RuntimeError):
                 news.collect(datetime(2026, 11, 6, 7, tzinfo=timezone.utc))
 
-    def test_five_sources_include_bbc_and_vrt(self):
-        self.assertEqual(len(news.FEEDS), 5)
+    def test_sources_include_bbc_vrt_and_new_sources(self):
+        self.assertTrue({'Theaterkrant', 'Musical Vibes'} <= {name for name, _ in news.FEEDS})
         self.assertIn('VRT NWS', [name for name, _ in news.FEEDS])
         self.assertIn('BBC Entertainment & Arts', [name for name, _ in news.FEEDS])
 

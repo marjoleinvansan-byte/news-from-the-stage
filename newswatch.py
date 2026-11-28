@@ -32,8 +32,10 @@ FEEDS = [
     ('Broadway News', 'https://broadwaynews.com/feed/'),
     ('The Guardian / Stage', 'https://www.theguardian.com/stage/rss'),
     ('Stageberry', 'https://stageberry.com/feed/'),
+    ('Theaterkrant', 'https://www.theaterkrant.nl/feed/'),
+    ('Musical Vibes', 'https://www.musicalvibes.net/feed/'),
 ]
-BROAD_FEEDS = {'VRT NWS', 'BBC Entertainment & Arts'}
+BROAD_FEEDS = {'VRT NWS', 'BBC Entertainment & Arts', 'Theaterkrant', 'Musical Vibes'}
 TOPIC = re.compile(r'\b(musicals?|theat(?:er|re)|toneel\w*|broadway|west end|schouwburg\w*|playwrights?)\b', re.I)
 
 
@@ -201,7 +203,7 @@ def summarize(candidates, include_overview=False):
         'Selecteer maximaal tien relevante NIEUWE nieuwsberichten over musicals en theater. '
         'Rangschik op concrete nieuwswaarde: aankondigingen, casting, premières, sectorontwikkelingen. '
         'Geen algemeen film-, muziek-, tv-, politiek- of ander nieuws zonder duidelijke band met musicals of theater. '
-        'Geen advertenties, oude artikelen, dubbele verhalen of verzonnen aanvulling. Streef naar spreiding over bronnen zonder relevante berichten te vervangen door opvulling. '
+        'Geen advertenties, oude artikelen, dubbele verhalen of verzonnen aanvulling. Streef naar spreiding over bronnen en landen: besteed aandacht aan Vlaanderen en België, de Verenigde Staten, het Verenigd Koninkrijk en andere landen als de beschikbare berichten dat toelaten. Beoordeel het land op basis van het onderwerp, niet op basis van de vestigingsplaats van het medium. Forceer geen spreiding wanneer relevant nieuws ontbreekt en vervang nieuwswaardige berichten niet door opvulling. '
         'Geef alleen JSON: {"items":[{"id":0,"title_nl":"...","summary":"..."}],"overview":"..."}. '
         'Vertaal de nieuwskop naar natuurlijk Nederlands met behoud van betekenis en feiten. '
         'Vertaal nooit eigennamen van personen, theaters, organisaties of evenementen, en vertaal nooit titels van musicals, toneelstukken of andere werken. '
