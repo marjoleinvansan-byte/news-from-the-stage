@@ -30,6 +30,7 @@ export default async function Home() {
             <div><dt>Bezoeken</dt><dd>313.587</dd></div>
             <div><dt>Bruto ticketopbrengst</dt><dd>$ 40.374.391</dd></div>
           </dl>
+          <Link className="text-link" href="/cijfers">Meer theatercijfers ↗</Link>
           <p className="broadway-stats-source">Bron: <a href="https://www.broadwayworld.com/article/Broadway-Grosses-Week-Ending-112226-20261124">BroadwayWorld</a>, op basis van cijfers van The Broadway League. Deze cijfers worden handmatig bijgewerkt.</p>
         </div>
       </section>
