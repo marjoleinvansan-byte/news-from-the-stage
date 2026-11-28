@@ -32,7 +32,7 @@ FEEDS = [
     ('Broadway News', 'https://broadwaynews.com/feed/'),
     ('The Guardian / Stage', 'https://www.theguardian.com/stage/rss'),
     ('Stageberry', 'https://stageberry.com/feed/'),
-    ('Theaterkrant', 'https://www.theaterkrant.nl/feed/'),
+    ('Theaterkrant', 'https://www.theaterkrant.nl/nieuws/feed/'),
     ('Musical Vibes', 'https://www.musicalvibes.net/feed/'),
 ]
 BROAD_FEEDS = {'VRT NWS', 'BBC Entertainment & Arts', 'Theaterkrant', 'Musical Vibes'}
@@ -193,7 +193,7 @@ def collect(now):
     return candidates
 
 
-def summarize(candidates, include_overview=False):
+def summarize(candidates, include_overview=False, *, _retry_invalid=True):
     if not candidates:
         return ([], None) if include_overview else []
     model = required('GEMINI_MODEL')
@@ -241,7 +241,10 @@ def summarize(candidates, include_overview=False):
             raise ValueError('Unknown or duplicate source ID')
         original = source_by_id[identity]
         if not isinstance(summary, str) or not summary.strip() or len(summary.split()) > 100 or any(c in summary for c in '"“”«»<>'):
-            raise ValueError('Invalid summary text')
+            if _retry_invalid:
+                print('Gemini returned an invalid summary; retrying once.', file=sys.stderr)
+                return summarize(candidates, include_overview=include_overview, _retry_invalid=False)
+            raise ValueError('Invalid summary text after retry')
         translated = choice.get('title_nl')
         if not isinstance(translated, str) or not translated.strip() or len(translated) > 300 or any(c in translated for c in '<>\n\r'):
             translated = original['title']

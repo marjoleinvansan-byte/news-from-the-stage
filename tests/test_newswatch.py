@@ -142,6 +142,16 @@ class NewsletterTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     news.summarize([self.candidate()])
 
+    def test_invalid_summary_is_retried_once(self):
+        bad = self.model_response([{'id': 0, 'summary': 'Een "citaat".'}])
+        good = self.model_response([{'id': 0, 'summary': 'Een voorstelling gaat in première.'}])
+        with patch.dict(os.environ, {'GEMINI_MODEL': 'test', 'GEMINI_API_KEY': 'test'}), patch.object(
+            news, 'request_json', side_effect=[bad, good]
+        ) as request:
+            items = news.summarize([self.candidate()])
+        self.assertEqual(request.call_count, 2)
+        self.assertEqual(items[0]['summary'], 'Een voorstelling gaat in première.')
+
     def test_original_link_is_kept(self):
         with patch.dict(os.environ, {'GEMINI_MODEL': 'test', 'GEMINI_API_KEY': 'test'}), patch.object(
             news, 'request_json', return_value=self.model_response([{'id': 0, 'summary': 'Een voorstelling gaat in première.'}])
