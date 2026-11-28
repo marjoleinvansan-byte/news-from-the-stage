@@ -1,6 +1,6 @@
 {
   "gecontroleerd_op": "2026-11-24",
-  "opgehaald_op": "2026-11-27T07:31:37.310426+00:00",
+  "opgehaald_op": "2026-11-28T07:26:50.228780+00:00",
   "bron": "agenda.brussels / visit.brussels",
   "voorstellingen": [
     {
@@ -15,15 +15,29 @@
       "adres": "Prinses Elisabethplein, 5",
       "speeldata": [
         {
-          "datum": "2026-11-27",
-          "aanvang": "20:00:00"
-        },
-        {
           "datum": "2026-11-28",
           "aanvang": "20:00:00"
         }
       ],
       "bronlink": "https://www.lacompagniedesreveurs.com/nl/agenda"
+    },
+    {
+      "id": "5700029551",
+      "ids": [
+        "5700029551"
+      ],
+      "titel": "Musical Comedy Night door Punch Drunk Comedy",
+      "locatie": "The Unusual Brussels",
+      "gemeente": "Brussel",
+      "postcode": "1000",
+      "adres": "Warmoesberg 49",
+      "speeldata": [
+        {
+          "datum": "2026-11-30",
+          "aanvang": "20:00:00"
+        }
+      ],
+      "bronlink": "https://visit.brussels/nl/visitors/agenda/event-detail.5700029551"
     },
     {
       "id": "5700022029",
