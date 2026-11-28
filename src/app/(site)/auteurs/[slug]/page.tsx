@@ -15,7 +15,7 @@ export default async function AuthorPage({ params }: { params: Promise<{ slug: s
   const author = getAuthor((await params).slug);
   if (!author) notFound();
   return <main id="main" className="section">
-    <Link className="text-link" href="/artikelen">← Alle artikelen</Link>
+    <Link className="text-link" href="/">← Naar de homepage</Link>
     <h1>{author.name}</h1>
     {author.bio && <p className="intro">{author.bio}</p>}
     {author.link && <p><a className="text-link" href={author.link}>Artikelen en audio bij 21bis ↗</a></p>}

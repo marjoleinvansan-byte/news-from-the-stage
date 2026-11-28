@@ -38,7 +38,7 @@ export default async function Home() {
       <section className="stories section">
         <div className="section-heading">
           <h2>Artikelen</h2>
-          <Link className="text-link" href="/artikelen">Alle artikelen ↗</Link>
+
         </div>
         <div className="article-grid">
           {articles.map(article => <ArticleCard key={article.slug} article={article}/>)}
