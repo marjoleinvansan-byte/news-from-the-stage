@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { getArticles } from '@/lib/articles';
 import ArticleCard from '@/components/ArticleCard';
 import StageArt from '@/components/StageArt';
+import { showFiguresAndListings } from '@/lib/visibility';
 
 export default async function Home() {
   const articles = await getArticles();
@@ -9,7 +10,7 @@ export default async function Home() {
 
   return (
     <main id="main">
-      <section className="hero">
+      <section className={showFiguresAndListings ? 'hero' : 'hero hero-without-stats'}>
         {featured && (
           <Link className="hero-art" href={`/artikelen/${featured.slug}`}>
             {featured.entry.image ? <img className="article-photo" src={featured.entry.image} alt="" /> : <StageArt kind={featured.entry.visual}/>}
@@ -20,7 +21,7 @@ export default async function Home() {
             </div>
           </Link>
         )}
-      <section className="broadway-stats" aria-labelledby="broadway-heading">
+      {showFiguresAndListings && <section className="broadway-stats" aria-labelledby="broadway-heading">
         <div className="broadway-stats-box">
           <span className="eyebrow">BROADWAY IN CIJFERS</span>
           <h2 id="broadway-heading">Een week op Broadway</h2>
@@ -33,7 +34,7 @@ export default async function Home() {
           <Link className="text-link" href="/cijfers">Meer theatercijfers ↗</Link>
           <p className="broadway-stats-source">Bron: <a href="https://www.broadwayworld.com/article/Broadway-Grosses-Week-Ending-112226-20261124">BroadwayWorld</a>, op basis van cijfers van The Broadway League. Deze cijfers worden handmatig bijgewerkt.</p>
         </div>
-      </section>
+      </section>}
       </section>
       <section className="stories section">
         <div className="section-heading">
@@ -44,7 +45,7 @@ export default async function Home() {
           {articles.map(article => <ArticleCard key={article.slug} article={article}/>)}
         </div>
       </section>
-      <section className="section theatre-figures" aria-labelledby="theatre-figures-heading">
+      {showFiguresAndListings && <section className="section theatre-figures" aria-labelledby="theatre-figures-heading">
         <span className="eyebrow">THEATER IN CIJFERS</span>
         <h2 id="theatre-figures-heading">Van Vlaanderen tot Londen</h2>
         <div className="theatre-figures-grid">
@@ -62,7 +63,7 @@ export default async function Home() {
           </article>
         </div>
         <p className="theatre-figure-source">De cijfers voor Londen en Vlaanderen hebben een andere meetbasis en zijn niet rechtstreeks vergelijkbaar. Ze worden handmatig bijgewerkt.</p>
-      </section>
+      </section>}
       <section className="section newsletter-signup"><h2>Nieuwsbrief</h2><p>Nieuws over musicals en theater, met links naar de originele artikelen.</p><Link className="button" href="/nieuwsbrief">Bekijk de nieuwsbrief <span>↗</span></Link></section>
     </main>
   );

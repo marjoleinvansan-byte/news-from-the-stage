@@ -284,6 +284,7 @@ main > .newsletter-signup.section { max-width: 1296px; margin: 10px 5% 55px; pad
 .broadway-stats-source a { color: var(--purple-dark); text-decoration: underline; font-weight: 700; }
 /* Compacte cijfers naast het uitgelichte artikel. */
 .hero { grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr); gap: 24px; align-items: stretch; }
+.hero.hero-without-stats { grid-template-columns: minmax(0, 1fr); }
 .hero-art { min-height: 390px; }
 .broadway-stats-box { height: 100%; padding: 26px; }
 .broadway-stats h2 { font-size: 25px; line-height: 1.15; margin: 10px 0; }

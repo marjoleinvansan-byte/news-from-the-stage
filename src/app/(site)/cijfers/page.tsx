@@ -1,4 +1,6 @@
 import Link from 'next/link';
+import { redirect } from 'next/navigation';
+import { showFiguresAndListings } from '@/lib/visibility';
 
 export const metadata = { title: 'Theater in cijfers' };
 
@@ -18,6 +20,7 @@ const longRuns = [
 ];
 
 export default function Cijfers() {
+  if (!showFiguresAndListings) redirect('/');
   return <main id="main" className="section figures-page">
     <span className="eyebrow">THEATER EN MUSICAL</span>
     <h1>Theater in cijfers</h1>
