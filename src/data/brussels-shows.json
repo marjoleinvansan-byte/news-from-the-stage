@@ -1,26 +1,8 @@
 {
   "gecontroleerd_op": "2026-11-24",
-  "opgehaald_op": "2026-11-28T07:26:50.228780+00:00",
+  "opgehaald_op": "2026-11-29T07:25:46.875726+00:00",
   "bron": "agenda.brussels / visit.brussels",
   "voorstellingen": [
-    {
-      "id": "5700026745",
-      "ids": [
-        "5700026745"
-      ],
-      "titel": "Rimbaud - le spectacle musical",
-      "locatie": "La Station des Rêveurs",
-      "gemeente": "Schaarbeek",
-      "postcode": "1030",
-      "adres": "Prinses Elisabethplein, 5",
-      "speeldata": [
-        {
-          "datum": "2026-11-28",
-          "aanvang": "20:00:00"
-        }
-      ],
-      "bronlink": "https://www.lacompagniedesreveurs.com/nl/agenda"
-    },
     {
       "id": "5700029551",
       "ids": [
