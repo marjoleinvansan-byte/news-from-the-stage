@@ -1,43 +1,25 @@
 {
   "gecontroleerd_op": "2026-11-24",
-  "opgehaald_op": "2026-11-30T07:47:28.536323+00:00",
+  "opgehaald_op": "2026-12-02T02:27:01.121876+00:00",
   "bron": "agenda.brussels / visit.brussels",
   "voorstellingen": [
     {
-      "id": "5700029551",
+      "id": "5700029563",
       "ids": [
-        "5700029551"
+        "5700029563"
       ],
-      "titel": "Musical Comedy Night door Punch Drunk Comedy",
-      "locatie": "The Unusual Brussels",
-      "gemeente": "Brussel",
-      "postcode": "1000",
-      "adres": "Warmoesberg 49",
+      "titel": "Feest bib Joske: Muzikaal verteltheater en boekenverkoop",
+      "locatie": "Bib Joske",
+      "gemeente": "Sint-Joost-Ten-Node",
+      "postcode": "1210",
+      "adres": "Grensstraat, 2",
       "speeldata": [
         {
-          "datum": "2026-11-30",
-          "aanvang": "20:00:00"
+          "datum": "2026-12-12",
+          "aanvang": "11:00:00"
         }
       ],
-      "bronlink": "https://visit.brussels/nl/visitors/agenda/event-detail.5700029551"
-    },
-    {
-      "id": "5700022029",
-      "ids": [
-        "5700022029"
-      ],
-      "titel": "Tiramisu",
-      "locatie": "Theater1150",
-      "gemeente": "Sint-Pieters-Woluwe",
-      "postcode": "1150",
-      "adres": "Charles Thielemanslaan, 93",
-      "speeldata": [
-        {
-          "datum": "2026-11-30",
-          "aanvang": "20:15:00"
-        }
-      ],
-      "bronlink": "https://kunstencultuur.woluwe1150.be/agenda/tiramisu-theater-arsenaal/"
+      "bronlink": "https://visit.brussels/nl/visitors/agenda/event-detail.5700029563"
     },
     {
       "id": "597770",
@@ -138,15 +120,14 @@
       "speeldata": [
         {
           "datum": "2027-01-30",
-          "aanvang": "15:00:00"
+          "aanvang": "14:00:00"
         },
         {
           "datum": "2027-01-30",
-          "aanvang": "17:00:00"
+          "aanvang": "16:00:00"
         }
       ],
-      "bronlink": "https://www.pianofabriek.be/activiteiten/kidsfabriek-theater-ik-wil-naar-huis-2-1700",
-      "extra_bronlink": "https://www.pianofabriek.be/activiteiten/kidsfabriek-theater-ik-wil-naar-huis-2-1500"
+      "bronlink": "https://visit.brussels/nl/visitors/agenda/event-detail.597327"
     },
     {
       "id": "592760",
