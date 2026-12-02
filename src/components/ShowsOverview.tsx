@@ -34,7 +34,7 @@ function Dates({ dates }: { dates: Performance[] }) {
 export default function ShowsOverview() {
   const today = brusselsToday();
   const performances = brusselsShows.map(show => ({
-    ...show, speeldata: show.speeldata.filter(date => date.datum >= today),
+    ...show, speeldata: show.speeldata.filter(date => date.datum >= today && date.datum <= '2027-01-31'),
   })).filter(show => show.speeldata.length > 0)
     .sort((a, b) => a.speeldata[0].datum.localeCompare(b.speeldata[0].datum) || a.titel.localeCompare(b.titel, 'nl'));
 
@@ -48,12 +48,12 @@ export default function ShowsOverview() {
 
     {performances.length === 0 ? <div className="shows-empty">
       <h3>Geen voorstellingen gevonden</h3>
-      <p>Op dit moment staan er geen komende voorstellingen in dit overzicht.</p>
+      <p>Er staan momenteel geen Brusselse voorstellingen tot en met 31 januari 2027 in dit overzicht.</p>
     </div> : <section className="shows-overview" aria-labelledby="performances-title">
       <div className="shows-list-heading"><div>
         <span className="eyebrow">OP DE PLANKEN</span>
         <h3 id="performances-title">Binnenkort in Brussel</h3>
-      </div><p>Klik op een voorstelling voor alle speeldata en praktische informatie.</p></div>
+      </div><p>Voorstellingen tot en met 31 januari 2027. Klik voor speeldata en praktische informatie.</p></div>
       <div className="shows-list">
       {performances.map(show => <details className="show-row" key={show.id}>
         <summary className="show-summary">
