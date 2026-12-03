@@ -3,6 +3,13 @@ on:
   schedule:
     - cron: '7 8 * * *'
       timezone: Europe/Brussels
+    # Reservecontroles als een geplande uitvoering niet start of faalt.
+    - cron: '37 8 * * *'
+      timezone: Europe/Brussels
+    - cron: '7 9 * * *'
+      timezone: Europe/Brussels
+    - cron: '37 9 * * *'
+      timezone: Europe/Brussels
   workflow_dispatch:
     inputs:
       send_now:
