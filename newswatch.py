@@ -284,6 +284,7 @@ def summarize(candidates, include_overview=False):
             'Gebruik geen relatieve tijdsaanduidingen zoals vandaag, gisteren, morgen, vanavond of deze week; '
             'de datum van het oorspronkelijke artikel kan verschillen van die van de nieuwsbrief. Gebruik alleen een exacte datum als die in de bron staat, anders laat je de tijd weg. '
             'Schrijf helder, grammaticaal correct en zonder herhaling, opvulling, citaten of beoordelende woorden. '
+            'Gebruik ook geen verbuigingen of synoniemen van spectaculair, indrukwekkend, fantastisch en prachtig, ook niet als de bron die gebruikt. Laat dergelijke waarderingen weg in zowel kop als samenvatting. '
             'Gebruik Nederlandse datumvolgorde, bijvoorbeeld 22 december. Herhaal namen in plaats van een onnatuurlijk voornaamwoord. '
             'Een aangekondigd optreden betekent niet dat iemand er eerder heeft opgetreden; leid verleden of toekomst niet af uit een vage bron. '
             'Schrijf drie tot vijf zinnen en maximaal 100 woorden als de bron genoeg informatie bevat; anders minder. '
@@ -293,10 +294,12 @@ def summarize(candidates, include_overview=False):
             + json.dumps(one_source, ensure_ascii=False)
         )
         feedback = None
-        for attempt in range(2):
-            retry_prompt = one_prompt if feedback is None else (
-                one_prompt + '\nDe vorige versie werd afgewezen om deze reden: ' + feedback
-                + '. Schrijf het bericht opnieuw en corrigeer uitsluitend op basis van de bron.'
+        previous_feedback = []
+        for attempt in range(3):
+            retry_prompt = one_prompt if not previous_feedback else (
+                one_prompt + '\nEerdere versies werden afgewezen om deze redenen: '
+                + '; '.join(previous_feedback)
+                + '. Los alle genoemde problemen op en vermijd ook andere beoordelende woorden; gebruik uitsluitend de bron.'
             )
             choice = gemini_json(model, retry_prompt)
             summary, translated = choice.get('summary'), choice.get('title_nl')
@@ -359,8 +362,9 @@ def summarize(candidates, include_overview=False):
                 if isinstance(detail, str) and detail.strip():
                     feedback += ': ' + plain(detail)[:400]
             context = f"{plain(original['source'])[:80]} / {plain(original['title'])[:200]}"
-            if attempt == 1:
-                raise ValueError(f'Bericht afgewezen na twee pogingen ({context}): {feedback}')
+            if attempt == 2:
+                raise ValueError(f'Bericht afgewezen na drie pogingen ({context}): {feedback}')
+            previous_feedback.append(feedback)
             print(f'Bericht opnieuw schrijven ({context}): {feedback}', file=sys.stderr)
         item = {'title': translated.strip(), 'url': original['url'], 'source': original['source'], 'summary': summary.strip()}
         items.append(item)
