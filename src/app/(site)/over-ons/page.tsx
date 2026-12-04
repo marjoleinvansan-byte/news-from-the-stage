@@ -8,7 +8,7 @@ export default function About() {
         <p className="intro">News From The Stage brengt nieuws over theater en musicals in Vlaanderen en daarbuiten.</p>
         <p>Van nieuwe producties en castnieuws tot ontwikkelingen in de theaterwereld: we informeren je over wat er op en rond het podium gebeurt, in Vlaanderen en internationaal.</p>
         <h2>Wie zijn wij?</h2>
-        <div className="about-person">
+        <div id="marjolein" className="about-person">
           <img className="about-portrait" src="/images/authors/marjolein-van-san.jpg" alt="Marjolein Van San"/>
           <div>
             <h3>Marjolein Van San</h3>

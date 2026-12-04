@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import { authors, getAuthor } from '@/lib/authors';
 
 export function generateStaticParams() {
@@ -12,7 +12,9 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 }
 
 export default async function AuthorPage({ params }: { params: Promise<{ slug: string }> }) {
-  const author = getAuthor((await params).slug);
+  const { slug } = await params;
+  if (slug === 'marjolein-van-san') redirect('/over-ons#marjolein');
+  const author = getAuthor(slug);
   if (!author) notFound();
   return <main id="main" className="section">
     <Link className="text-link" href="/">← Naar de homepage</Link>
