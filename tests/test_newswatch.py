@@ -53,7 +53,25 @@ class NewsletterTests(unittest.TestCase):
 
     def test_individual_summary_failure_stops_edition(self):
         with patch.dict(os.environ, {'GEMINI_MODEL': 'test'}), patch.object(news, 'gemini_json', side_effect=[{'ids': [0]}, {'summary': '<bad>'}, {'summary': '<bad>'}]):
-            with self.assertRaises(ValueError):
+            with self.assertRaisesRegex(ValueError, 'Voorbeeldbron / Een première.*kop'):
+                news.summarize([self.candidate()])
+
+    def test_numeric_rejection_logs_source_reason_and_sends_feedback(self):
+        candidate = {**self.candidate(), 'title': 'Billy Crystal speelt 860'}
+        wrong = {'title_nl': 'Billy Crystal speelt 860', 'summary': 'Billy Crystal speelt 800.'}
+        good = {'title_nl': 'Billy Crystal speelt 860', 'summary': 'Billy Crystal speelt 860.'}
+        with patch.dict(os.environ, {'GEMINI_MODEL': 'test'}), patch.object(news, 'gemini_json', side_effect=[{'ids': [0]}, wrong, good, {'accepted': True}]) as calls, patch('sys.stderr', new_callable=io.StringIO) as log:
+            items = news.summarize([candidate])
+        self.assertIn('Billy Crystal speelt 860', log.getvalue())
+        self.assertIn('getal staat niet', log.getvalue())
+        self.assertIn('getal staat niet', calls.call_args_list[2].args[1])
+        self.assertEqual(items[0]['summary'], good['summary'])
+
+    def test_review_rejection_reports_specific_reason(self):
+        choice = {'title_nl': 'Een première', 'summary': 'Een voorstelling gaat in première.'}
+        responses = [{'ids': [0]}, choice, {'accepted': False, 'reason': 'herhaling'}, choice, {'accepted': False, 'reason': 'herhaling'}]
+        with patch.dict(os.environ, {'GEMINI_MODEL': 'test'}), patch.object(news, 'gemini_json', side_effect=responses):
+            with self.assertRaisesRegex(ValueError, 'Voorbeeldbron / Een première.*herhaling'):
                 news.summarize([self.candidate()])
 
     def test_preview_writes_only_local_file_without_sending_or_publication(self):
