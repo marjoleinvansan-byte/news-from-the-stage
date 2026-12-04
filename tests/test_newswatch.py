@@ -185,13 +185,22 @@ class NewsletterTests(unittest.TestCase):
         self.assertEqual(item['url'], self.candidate()['url'])
         self.assertEqual(item['source'], self.candidate()['source'])
 
-    def test_invalid_title_falls_back_to_original(self):
-        with patch.dict(os.environ, {'GEMINI_MODEL': 'test'}), patch.object(news, 'gemini_json', side_effect=[{'ids': [0]}, {'title_nl': '<bad>', 'summary': 'Een voorstelling gaat in première.'}]):
+    def test_invalid_title_is_retried_instead_of_copying_the_source(self):
+        responses = [{'ids': [0]}, {'title_nl': 'Een spectaculaire première', 'summary': 'Een première.'},
+                     {'title_nl': 'Een première', 'summary': 'Een première.'}]
+        with patch.dict(os.environ, {'GEMINI_MODEL': 'test'}), patch.object(news, 'gemini_json', side_effect=responses):
             item = news.summarize([self.candidate()])[0]
-        self.assertEqual(item['title'], self.candidate()['title'])
+        self.assertEqual(item['title'], 'Een première')
+
+    def test_relative_time_and_unsubstantiated_missing_details_are_rejected(self):
+        for text in ['Dat maakte de zaal vandaag bekend.', 'De première vond vanavond plaats.',
+                     'Verdere details zijn niet bekendgemaakt.']:
+            with self.subTest(text=text):
+                self.assertFalse(news.editorial_text_valid(text, 1200))
+        self.assertTrue(news.editorial_text_valid('De voorstelling is op 24 januari te zien.', 1200))
 
     def test_invalid_overview_is_not_used(self):
-        responses = [{'ids': [0]}, {'summary': 'Een voorstelling gaat in première.'}, {'overview': '<bad>'}]
+        responses = [{'ids': [0]}, {'title_nl': 'Een première', 'summary': 'Een voorstelling gaat in première.'}, {'overview': '<bad>'}]
         with patch.dict(os.environ, {'GEMINI_MODEL': 'test'}), patch.object(news, 'gemini_json', side_effect=responses):
             items, overview = news.summarize([self.candidate()], include_overview=True)
         self.assertEqual(len(items), 1)
