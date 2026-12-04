@@ -285,7 +285,8 @@ def summarize(candidates, include_overview=False):
             'de datum van het oorspronkelijke artikel kan verschillen van die van de nieuwsbrief. Gebruik alleen een exacte datum als die in de bron staat, anders laat je de tijd weg. '
             'Schrijf helder, grammaticaal correct en zonder herhaling, opvulling, citaten of beoordelende woorden. '
             'Gebruik ook geen verbuigingen of synoniemen van spectaculair, indrukwekkend, fantastisch en prachtig, ook niet als de bron die gebruikt. Laat dergelijke waarderingen weg in zowel kop als samenvatting. '
-            'Gebruik Nederlandse datumvolgorde, bijvoorbeeld 22 december. Herhaal namen in plaats van een onnatuurlijk voornaamwoord. '
+            'Gebruik Nederlandse datumvolgorde, bijvoorbeeld 22 december. Gebruik een jaartal als dit duidelijk en expliciet uit de bron blijkt; verzin het anders niet. Vermijd onnodige herhaling van namen en gebruik waar passend een natuurlijk voornaamwoord. '
+            'Beschrijf jaarlijkse tradities precies: wanneer studenten jaarlijks een andere productie maken, beweer dan niet dat dezelfde voorstelling elk jaar plaatsvindt. Maak geen specifieke bewering uit algemene achtergrondinformatie. '
             'Een aangekondigd optreden betekent niet dat iemand er eerder heeft opgetreden; leid verleden of toekomst niet af uit een vage bron. '
             'Schrijf drie tot vijf zinnen en maximaal 100 woorden als de bron genoeg informatie bevat; anders minder. '
             'Vertaal de kop naar natuurlijk Nederlands, maar vertaal geen namen van personen, organisaties, theaters of titels van werken. '
@@ -315,7 +316,7 @@ def summarize(candidates, include_overview=False):
                 review_prompt = (
                     'Controleer dit bericht zorgvuldig tegen uitsluitend de bronkop en RSS-omschrijving. '
                     'Elk feit in kop en samenvatting moet daarin expliciet staan; controleer werk- en persoonsnamen, '
-                    'getallen, data en of iets in het verleden of de toekomst gebeurt. '
+                    'getallen, data en of iets in het verleden of de toekomst gebeurt. Controleer of een jaarlijkse traditie niet ten onrechte dezelfde specifieke voorstelling betreft. '
                     'Keur af bij aannames, feitelijke fouten, herhaalde informatie binnen de samenvatting, promotietaal of onnatuurlijk Nederlands. '
                     'De kop mag hetzelfde hoofdnieuws noemen als de eerste zin: dat is geen herhaling. '
                     'Herhaalde namen of een titel zijn op zichzelf geen herhaling. Vertrek uit de cast en eerdere toetreding tot de cast zijn verschillende feiten. Een voorstelling aankondigen en de jaarlijkse traditie noemen zijn verschillende feiten. '
