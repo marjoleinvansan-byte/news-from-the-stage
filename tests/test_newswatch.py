@@ -69,7 +69,7 @@ class NewsletterTests(unittest.TestCase):
 
     def test_review_rejection_reports_specific_reason(self):
         choice = {'title_nl': 'Een première', 'summary': 'Een voorstelling gaat in première.'}
-        responses = [{'ids': [0]}, choice, {'accepted': False, 'reason': 'herhaling'}, choice, {'accepted': False, 'reason': 'herhaling'}]
+        responses = [{'ids': [0]}, choice, {'accepted': False, 'reason': 'herhaling'}, {'repeated': True}, choice, {'accepted': False, 'reason': 'herhaling'}, {'repeated': True}]
         with patch.dict(os.environ, {'GEMINI_MODEL': 'test'}), patch.object(news, 'gemini_json', side_effect=responses):
             with self.assertRaisesRegex(ValueError, 'Voorbeeldbron / Een première.*herhaling'):
                 news.summarize([self.candidate()])
@@ -78,12 +78,24 @@ class NewsletterTests(unittest.TestCase):
         choice = {'title_nl': 'Een première', 'summary': 'Een première. Het is een première.'}
         corrected = {'title_nl': 'Een première', 'summary': 'Een voorstelling gaat in première.'}
         detail = 'Een première. / Het is een première.'
-        responses = [{'ids': [0]}, choice, {'accepted': False, 'reason': 'herhaling', 'detail': detail}, corrected, {'accepted': True}]
+        responses = [{'ids': [0]}, choice, {'accepted': False, 'reason': 'herhaling', 'detail': detail}, {'repeated': True}, corrected, {'accepted': True}]
         with patch.dict(os.environ, {'GEMINI_MODEL': 'test'}), patch.object(news, 'gemini_json', side_effect=responses) as calls:
             items = news.summarize([self.candidate()])
         self.assertIn('kop mag hetzelfde hoofdnieuws', calls.call_args_list[2].args[1])
-        self.assertIn(detail, calls.call_args_list[3].args[1])
+        self.assertIn(detail, calls.call_args_list[4].args[1])
         self.assertEqual(items[0]['summary'], corrected['summary'])
+    def test_false_repetition_requires_separate_factual_review(self):
+        choice = {'title_nl': 'Een première', 'summary': 'De voorstelling gaat in première. De voorstelling keert later terug.'}
+        responses = [{'ids': [0]}, choice, {'accepted': False, 'reason': 'herhaling', 'detail': 'twee zinnen'},
+                     {'repeated': False}, {'accepted': True}]
+        with patch.dict(os.environ, {'GEMINI_MODEL': 'test'}), patch.object(news, 'gemini_json', side_effect=responses) as calls:
+            items = news.summarize([self.candidate()])
+        self.assertIn('beoordeel nu uitsluitend', calls.call_args_list[4].args[1].lower())
+        self.assertEqual(items[0]['summary'], choice['summary'])
+
+    def test_editorial_error_identifies_prohibited_word(self):
+        self.assertIn('vandaag', news.editorial_problem('De voorstelling opent vandaag.', 1200))
+
     def test_preview_writes_only_local_file_without_sending_or_publication(self):
         responses = [{'ids': [0]}, {'title_nl': 'Een première', 'summary': 'Een voorstelling gaat in première.'}, {'accepted': True}, {'overview': 'Er komt een première.'}]
         with tempfile.TemporaryDirectory() as directory, patch.dict(os.environ, {'GEMINI_MODEL': 'test'}), \
