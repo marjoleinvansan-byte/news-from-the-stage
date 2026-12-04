@@ -19,6 +19,54 @@ class NewsletterTests(unittest.TestCase):
     def model_response(self, items):
         return {'candidates': [{'content': {'parts': [{'text': json.dumps({'items': items})}]}}]}
 
+    def test_selected_sources_are_summarized_individually(self):
+        candidates = [
+            {'id': 0, 'title': 'Guardian review', 'excerpt': 'A review of a play', 'source': 'Guardian', 'url': 'https://example.com/review'},
+            {'id': 1, 'title': 'Studio 100 singalong', 'excerpt': 'A musical concert in Antwerp', 'source': 'Studio', 'url': 'https://example.com/singalong'},
+        ]
+        def fake_gemini(model, prompt):
+            if '"ids"' in prompt:
+                return {'ids': [1, 0]}
+            if '"title_nl"' in prompt:
+                payload = json.loads(prompt.split('\n')[-1])
+                self.assertEqual(set(payload), {'title', 'excerpt'})
+                if payload['title'] == 'Studio 100 singalong':
+                    return {'title_nl': 'Studio 100 zingt', 'summary': 'Een concert in Antwerpen.'}
+                return {'title_nl': 'Recensie van toneelstuk', 'summary': 'Een recensie.'}
+            return {'overview': 'Een concert en een recensie.'}
+        with patch.dict(os.environ, {'GEMINI_MODEL': 'test'}), patch.object(news, 'gemini_json', side_effect=fake_gemini):
+            items, overview = news.summarize(candidates, include_overview=True)
+        self.assertEqual([(i['title'], i['source'], i['url']) for i in items], [
+            ('Studio 100 zingt', 'Studio', 'https://example.com/singalong'),
+            ('Recensie van toneelstuk', 'Guardian', 'https://example.com/review'),
+        ])
+        self.assertEqual(overview, 'Een concert en een recensie.')
+
+    def test_invalid_selection_stops_before_writing_summaries(self):
+        for ids in ([99], [0, 0], [True], ['0']):
+            with self.subTest(ids=ids), patch.dict(os.environ, {'GEMINI_MODEL': 'test'}), patch.object(news, 'gemini_json', return_value={'ids': ids}) as call:
+                with self.assertRaises(ValueError):
+                    news.summarize([self.candidate()])
+                call.assert_called_once()
+
+    def test_individual_summary_failure_stops_edition(self):
+        with patch.dict(os.environ, {'GEMINI_MODEL': 'test'}), patch.object(news, 'gemini_json', side_effect=[{'ids': [0]}, {'summary': '<bad>'}, {'summary': '<bad>'}]):
+            with self.assertRaises(ValueError):
+                news.summarize([self.candidate()])
+
+    def test_preview_writes_only_local_file_without_sending_or_publication(self):
+        responses = [{'ids': [0]}, {'title_nl': 'Een première', 'summary': 'Een voorstelling gaat in première.'}, {'overview': 'Er komt een première.'}]
+        with tempfile.TemporaryDirectory() as directory, patch.dict(os.environ, {'GEMINI_MODEL': 'test'}), \
+             patch.object(news, 'collect', return_value=[self.candidate()]), \
+             patch.object(news, 'gemini_json', side_effect=responses), \
+             patch.object(news, 'deliver') as deliver, patch.object(news, 'persist') as persist:
+            output = Path(directory) / 'preview.json'
+            news.prepare(output, datetime(2026, 12, 4, tzinfo=timezone.utc))
+            edition = json.loads(output.read_text(encoding='utf-8'))
+            self.assertEqual(edition['items'][0]['url'], self.candidate()['url'])
+            deliver.assert_not_called()
+            persist.assert_not_called()
+
     def test_gemini_503_then_success(self):
         error = HTTPError('https://example.com', 503, 'Unavailable', {}, None)
         with patch.object(news, 'urlopen', side_effect=[error, io.BytesIO(b'{"ok":true}')]) as http, patch.object(news.time, 'sleep') as sleep:
@@ -127,78 +175,24 @@ class NewsletterTests(unittest.TestCase):
         self.assertEqual(len(items), 1)
         self.assertEqual(items[0]['title'], 'Good')
 
-    def test_unknown_source_cannot_be_published(self):
-        with patch.dict(os.environ, {'GEMINI_MODEL': 'test-model', 'GEMINI_API_KEY': 'test'}), patch.object(
-            news, 'request_json', return_value=self.model_response([{'id': 99, 'summary': 'Tekst.'}])
-        ):
-            with self.assertRaises(ValueError):
-                news.summarize([self.candidate()])
-
-    def test_quotes_and_long_summaries_are_rejected(self):
-        for summary in ['Een "verzonnen quote".', 'woord ' * 101, '<script>tekst</script>']:
-            with self.subTest(summary=summary), patch.dict(os.environ, {'GEMINI_MODEL': 'test', 'GEMINI_API_KEY': 'test'}), patch.object(
-                news, 'request_json', return_value=self.model_response([{'id': 0, 'summary': summary}])
-            ):
-                with self.assertRaises(ValueError):
-                    news.summarize([self.candidate()])
-
-    def test_invalid_summary_is_retried_once(self):
-        bad = self.model_response([{'id': 0, 'summary': 'Een "citaat".'}])
-        good = self.model_response([{'id': 0, 'summary': 'Een voorstelling gaat in première.'}])
-        with patch.dict(os.environ, {'GEMINI_MODEL': 'test', 'GEMINI_API_KEY': 'test'}), patch.object(
-            news, 'request_json', side_effect=[bad, good]
-        ) as request:
-            items = news.summarize([self.candidate()])
-        self.assertEqual(request.call_count, 2)
-        self.assertEqual(items[0]['summary'], 'Een voorstelling gaat in première.')
-
-    def test_original_link_is_kept(self):
-        with patch.dict(os.environ, {'GEMINI_MODEL': 'test', 'GEMINI_API_KEY': 'test'}), patch.object(
-            news, 'request_json', return_value=self.model_response([{'id': 0, 'summary': 'Een voorstelling gaat in première.'}])
-        ):
-            items = news.summarize([self.candidate()])
-        self.assertEqual(items[0]['url'], self.candidate()['url'])
-        self.assertEqual(items[0]['title'], self.candidate()['title'])
-
-    def test_translated_title_keeps_source_and_link(self):
-        selection = {'id': 0, 'title_nl': 'Nieuwe musical Havana gaat in première', 'summary': 'Een voorstelling gaat in première.'}
-        with patch.dict(os.environ, {'GEMINI_MODEL': 'test', 'GEMINI_API_KEY': 'test'}), patch.object(
-            news, 'request_json', return_value=self.model_response([selection])
-        ):
+    def test_invalid_summary_is_retried_and_original_link_kept(self):
+        responses = [{'ids': [0]}, {'summary': 'Een "verzonnen quote".'},
+                     {'title_nl': 'Nieuwe première', 'summary': 'Een voorstelling gaat in première.'}]
+        with patch.dict(os.environ, {'GEMINI_MODEL': 'test'}), patch.object(news, 'gemini_json', side_effect=responses) as call:
             item = news.summarize([self.candidate()])[0]
-        self.assertEqual(item['title'], selection['title_nl'])
+        self.assertEqual(call.call_count, 3)
+        self.assertEqual(item['title'], 'Nieuwe première')
         self.assertEqual(item['url'], self.candidate()['url'])
         self.assertEqual(item['source'], self.candidate()['source'])
 
-    def test_invalid_translated_title_falls_back_to_original(self):
-        selection = {'id': 0, 'title_nl': '<script>bad</script>', 'summary': 'Een voorstelling gaat in première.'}
-        with patch.dict(os.environ, {'GEMINI_MODEL': 'test', 'GEMINI_API_KEY': 'test'}), patch.object(
-            news, 'request_json', return_value=self.model_response([selection])
-        ):
+    def test_invalid_title_falls_back_to_original(self):
+        with patch.dict(os.environ, {'GEMINI_MODEL': 'test'}), patch.object(news, 'gemini_json', side_effect=[{'ids': [0]}, {'title_nl': '<bad>', 'summary': 'Een voorstelling gaat in première.'}]):
             item = news.summarize([self.candidate()])[0]
         self.assertEqual(item['title'], self.candidate()['title'])
 
-    def test_overview_is_separate_from_email_summary(self):
-        selection = {'id': 0, 'summary': 'De volledige samenvatting.'}
-        response = self.model_response([selection])
-        response['candidates'][0]['content']['parts'][0]['text'] = json.dumps({'items': [selection], 'overview': 'Er komt een première. Ook is er nieuws over theater.'})
-        with patch.dict(os.environ, {'GEMINI_MODEL': 'test', 'GEMINI_API_KEY': 'test'}), patch.object(
-            news, 'request_json', return_value=response
-        ):
-            items, overview = news.summarize([self.candidate()], include_overview=True)
-        item = items[0]
-        self.assertEqual(overview, 'Er komt een première. Ook is er nieuws over theater.')
-        email = news.email_html({'date': '2026-11-20', 'items': [item]})
-        self.assertIn(selection['summary'], email)
-        self.assertNotIn(overview, email)
-
-    def test_invalid_overview_does_not_block_newsletter(self):
-        selection = {'id': 0, 'summary': 'Een samenvatting.'}
-        response = self.model_response([selection])
-        response['candidates'][0]['content']['parts'][0]['text'] = json.dumps({'items': [selection], 'overview': '<script>bad</script>'})
-        with patch.dict(os.environ, {'GEMINI_MODEL': 'test', 'GEMINI_API_KEY': 'test'}), patch.object(
-            news, 'request_json', return_value=response
-        ):
+    def test_invalid_overview_is_not_used(self):
+        responses = [{'ids': [0]}, {'summary': 'Een voorstelling gaat in première.'}, {'overview': '<bad>'}]
+        with patch.dict(os.environ, {'GEMINI_MODEL': 'test'}), patch.object(news, 'gemini_json', side_effect=responses):
             items, overview = news.summarize([self.candidate()], include_overview=True)
         self.assertEqual(len(items), 1)
         self.assertIsNone(overview)
