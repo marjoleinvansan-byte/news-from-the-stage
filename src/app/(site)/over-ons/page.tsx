@@ -12,7 +12,7 @@ export default function About() {
           <img className="about-portrait" src="/images/authors/marjolein-van-san.jpg" alt="Marjolein Van San"/>
           <div>
             <h3>Marjolein Van San</h3>
-                    <p>Ik ben Marjolein Van San. Ik ben een studente radiojournalistiek en ik heb een passie voor verhalen vertellen. Ik lees graag, ga graag op reis en heb een passie voor alles rond cultuur. Bekijk ook mijn <a href="https://marjoleinvansan.wordpress.com/">journalistieke portfolio</a>.</p>
+                    <p>Ik ben Marjolein Van San. Ik ben een studente radiojournalistiek en ik heb een passie voor verhalen vertellen. Ik lees graag, ga graag op reis en heb een passie voor alles rond cultuur. Als je meer van mijn werk wilt lezen, ga dan naar mijn <a href="https://marjoleinvansan.wordpress.com/">journalistiek portfolio</a>.</p>
           </div>
         </div>
         <h3>Thorben D’Haens</h3>
