@@ -1,3 +1,4 @@
+import teksten from '../../content/paginateksten.json';
 import data from '../data/brussels-shows.json';
 import international from '../data/international-shows.json';
 
@@ -40,10 +41,10 @@ export default function ShowsOverview() {
 
   return <div className="shows-page">
     <div className="shows-heading">
-      <span className="eyebrow">MUSICAL &amp; THEATER</span>
-      <h2 className="shows-title">Voorstellingen <em>uitgelicht</em></h2>
-      <p className="intro">Ontdek theater en musicals in Brussel, op het Londense West End en op Broadway.</p>
-      <p className="shows-source">Deze selectie is niet volledig. Brusselse gegevens opgehaald op {dateLabel(data.opgehaald_op.slice(0, 10))}; Londen en Broadway handmatig gecontroleerd op {dateLabel(international.gecontroleerd_op)}. Controleer actuele speeldata en tickets bij de organisator.</p>
+      <span className="eyebrow">{teksten.showsLabel}</span>
+      <h2 className="shows-title">{teksten.showsTitel} <em>{teksten.showsAccent}</em></h2>
+      <p className="intro">{teksten.showsIntro}</p>
+      <p className="shows-source">{teksten.showsBronIntro} {dateLabel(data.opgehaald_op.slice(0, 10))}; {teksten.showsBronMidden} {dateLabel(international.gecontroleerd_op)}. {teksten.showsBronSlot}</p>
     </div>
 
     {performances.length === 0 ? <div className="shows-empty">
@@ -52,8 +53,8 @@ export default function ShowsOverview() {
     </div> : <section className="shows-overview" aria-labelledby="performances-title">
       <div className="shows-list-heading"><div>
         <span className="eyebrow">OP DE PLANKEN</span>
-        <h3 id="performances-title">Binnenkort in Brussel</h3>
-      </div><p>Voorstellingen tot en met 31 januari 2027. Klik voor speeldata en praktische informatie.</p></div>
+        <h3 id="performances-title">{teksten.showsBrusselTitel}</h3>
+      </div><p>{teksten.showsBrusselIntro}</p></div>
       <div className="shows-list">
       {performances.map(show => <details className="show-row" key={show.id}>
         <summary className="show-summary">

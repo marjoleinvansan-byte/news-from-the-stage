@@ -1,3 +1,4 @@
+import teksten from '../../../content/paginateksten.json';
 import Link from 'next/link';
 import { getArticles } from '@/lib/articles';
 import ArticleCard from '@/components/ArticleCard';
@@ -38,14 +39,14 @@ export default async function Home() {
       </section>
       <section className="stories section">
         <div className="section-heading">
-          <h2>Artikelen</h2>
+          <h2>{teksten.homeArtikelen}</h2>
 
         </div>
         <div className="article-grid">
           {articles.map(article => <ArticleCard key={article.slug} article={article}/>)}
         </div>
       </section>
-      <section className="section newsletter-signup"><h2>Nieuwsbrief</h2><p>Nieuws over musicals en theater, met links naar de originele artikelen.</p><Link className="button" href="/nieuwsbrief">Bekijk de nieuwsbrief <span>↗</span></Link></section>
+      <section className="section newsletter-signup"><h2>{teksten.homeNieuwsbriefTitel}</h2><p>{teksten.homeNieuwsbriefTekst}</p><Link className="button" href="/nieuwsbrief">{teksten.homeNieuwsbriefKnop} <span>↗</span></Link></section>
     </main>
   );
 }

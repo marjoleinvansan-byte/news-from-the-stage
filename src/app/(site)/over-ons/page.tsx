@@ -1,4 +1,6 @@
-import about from '../../../../content/over-ons.json';
+import teksten from '../../../../content/paginateksten.json';
+import data from '../../../../content/over-ons.json';
+const about: { marjolein?: string; thorben?: string } = data;
 
 export const metadata = { title: 'Over ons' };
 
@@ -6,10 +8,10 @@ export default function About() {
   return (
     <main id="main" className="section about-page">
       <div>
-        <h1>Over ons</h1>
-        <p className="intro">News From The Stage brengt nieuws over theater en musicals in Vlaanderen en daarbuiten.</p>
-        <p>Van nieuwe producties en castnieuws tot ontwikkelingen in de theaterwereld: we informeren je over wat er op en rond het podium gebeurt, in Vlaanderen en internationaal.</p>
-        <h2>Wie zijn wij?</h2>
+        <h1>{teksten.overTitel}</h1>
+        <p className="intro">{teksten.overIntro}</p>
+        <p>{teksten.overUitleg}</p>
+        <h2>{teksten.overTeam}</h2>
         <div id="marjolein" className="about-person">
           <img className="about-portrait" src="/images/authors/marjolein-van-san.jpg" alt="Marjolein Van San"/>
           <div>
