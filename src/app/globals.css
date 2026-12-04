@@ -131,6 +131,9 @@ footer small { font-size: 11px; color: #e3d6fa; margin-top: 12px; }
 .article-body .button { margin-top: 20px; }
 .about-page { display: grid; grid-template-columns: 1.25fr .75fr; gap: 9%; align-items: center; }
 .about-page p { color: var(--muted); line-height: 1.8; }
+.about-person { display: flex; gap: 20px; align-items: flex-start; margin: 22px 0; }
+.about-person h3 { margin-top: 0; }
+.about-portrait { width: 120px; aspect-ratio: 4 / 5; object-fit: cover; object-position: center 70%; border-radius: 12px; flex: 0 0 120px; }
 .logo-figure { margin: 0; padding: 18px; background: var(--lavender); border-radius: 16px; }
 .logo-figure img { width: 100%; max-height: 520px; object-fit: contain; display: block; background: var(--purple); border-radius: 6px; }
 .maintenance { min-height: 65vh; text-align: center; }

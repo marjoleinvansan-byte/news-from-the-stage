@@ -6,8 +6,8 @@ export const authors = {
   },
   'thorben-dhaens': {
     name: "Thorben D'Haens",
-    bio: '',
-    link: '',
+    bio: 'Thorben D’Haens maakt journalistieke verhalen in tekst en audio. Zijn werk verscheen onder meer bij 21bis.',
+    link: 'https://21bis.be/author/r1056693student-thomasmore-be/',
   },
 } as const;
 
