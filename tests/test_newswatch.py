@@ -27,6 +27,8 @@ class NewsletterTests(unittest.TestCase):
         def fake_gemini(model, prompt):
             if '"ids"' in prompt:
                 return {'ids': [1, 0]}
+            if '"accepted"' in prompt:
+                return {'accepted': True}
             if '"title_nl"' in prompt:
                 payload = json.loads(prompt.split('\n')[-1])
                 self.assertEqual(set(payload), {'title', 'excerpt'})
@@ -55,7 +57,7 @@ class NewsletterTests(unittest.TestCase):
                 news.summarize([self.candidate()])
 
     def test_preview_writes_only_local_file_without_sending_or_publication(self):
-        responses = [{'ids': [0]}, {'title_nl': 'Een première', 'summary': 'Een voorstelling gaat in première.'}, {'overview': 'Er komt een première.'}]
+        responses = [{'ids': [0]}, {'title_nl': 'Een première', 'summary': 'Een voorstelling gaat in première.'}, {'accepted': True}, {'overview': 'Er komt een première.'}]
         with tempfile.TemporaryDirectory() as directory, patch.dict(os.environ, {'GEMINI_MODEL': 'test'}), \
              patch.object(news, 'collect', return_value=[self.candidate()]), \
              patch.object(news, 'gemini_json', side_effect=responses), \
@@ -177,17 +179,17 @@ class NewsletterTests(unittest.TestCase):
 
     def test_invalid_summary_is_retried_and_original_link_kept(self):
         responses = [{'ids': [0]}, {'summary': 'Een "verzonnen quote".'},
-                     {'title_nl': 'Nieuwe première', 'summary': 'Een voorstelling gaat in première.'}]
+                     {'title_nl': 'Nieuwe première', 'summary': 'Een voorstelling gaat in première.'}, {'accepted': True}]
         with patch.dict(os.environ, {'GEMINI_MODEL': 'test'}), patch.object(news, 'gemini_json', side_effect=responses) as call:
             item = news.summarize([self.candidate()])[0]
-        self.assertEqual(call.call_count, 3)
+        self.assertEqual(call.call_count, 4)
         self.assertEqual(item['title'], 'Nieuwe première')
         self.assertEqual(item['url'], self.candidate()['url'])
         self.assertEqual(item['source'], self.candidate()['source'])
 
     def test_invalid_title_is_retried_instead_of_copying_the_source(self):
         responses = [{'ids': [0]}, {'title_nl': 'Een spectaculaire première', 'summary': 'Een première.'},
-                     {'title_nl': 'Een première', 'summary': 'Een première.'}]
+                     {'title_nl': 'Een première', 'summary': 'Een première.'}, {'accepted': True}]
         with patch.dict(os.environ, {'GEMINI_MODEL': 'test'}), patch.object(news, 'gemini_json', side_effect=responses):
             item = news.summarize([self.candidate()])[0]
         self.assertEqual(item['title'], 'Een première')
@@ -199,8 +201,32 @@ class NewsletterTests(unittest.TestCase):
                 self.assertFalse(news.editorial_text_valid(text, 1200))
         self.assertTrue(news.editorial_text_valid('De voorstelling is op 24 januari te zien.', 1200))
 
+    def test_numeric_title_and_dutch_date_are_checked(self):
+        source = 'Billy Crystal’s 860 verlengd tot 28 februari'
+        self.assertFalse(news.numbers_supported('De voorstelling 800 loopt tot 28 februari.', source))
+        self.assertTrue(news.numbers_supported('860 loopt tot 28 februari.', source))
+        self.assertFalse(news.editorial_text_valid('Vanaf december 22 op Broadway.', 1200))
+        self.assertTrue(news.editorial_text_valid('Vanaf 22 december op Broadway.', 1200))
+
+    def test_reviewer_rejects_repeated_or_unsupported_claims(self):
+        responses = [{'ids': [0]},
+                     {'title_nl': 'Een première', 'summary': 'Een première. Het is een première.'}, {'accepted': False},
+                     {'title_nl': 'Een première', 'summary': 'Een voorstelling gaat in première.'}, {'accepted': True}]
+        with patch.dict(os.environ, {'GEMINI_MODEL': 'test'}), patch.object(news, 'gemini_json', side_effect=responses):
+            item = news.summarize([self.candidate()])[0]
+        self.assertEqual(item['summary'], 'Een voorstelling gaat in première.')
+
+    def test_overview_with_altered_number_is_discarded(self):
+        candidate = {**self.candidate(), 'title': 'Billy Crystal: 860'}
+        responses = [{'ids': [0]}, {'title_nl': 'Billy Crystal speelt 860', 'summary': 'De voorstelling 860 komt terug.'},
+                     {'accepted': True}, {'overview': 'Billy Crystal speelt 800.'}]
+        with patch.dict(os.environ, {'GEMINI_MODEL': 'test'}), patch.object(news, 'gemini_json', side_effect=responses):
+            items, overview = news.summarize([candidate], include_overview=True)
+        self.assertEqual(len(items), 1)
+        self.assertIsNone(overview)
+
     def test_invalid_overview_is_not_used(self):
-        responses = [{'ids': [0]}, {'title_nl': 'Een première', 'summary': 'Een voorstelling gaat in première.'}, {'overview': '<bad>'}]
+        responses = [{'ids': [0]}, {'title_nl': 'Een première', 'summary': 'Een voorstelling gaat in première.'}, {'accepted': True}, {'overview': '<bad>'}]
         with patch.dict(os.environ, {'GEMINI_MODEL': 'test'}), patch.object(news, 'gemini_json', side_effect=responses):
             items, overview = news.summarize([self.candidate()], include_overview=True)
         self.assertEqual(len(items), 1)
