@@ -16,7 +16,7 @@ export default function About() {
           </div>
         </div>
         <h3>Thorben D’Haens</h3>
-        <p>Thorben maakt journalistieke verhalen in tekst en audio. Voor <a href="https://21bis.be/author/r1056693student-thomasmore-be/">21bis</a> schreef hij over Film Fest Gent en interviewde hij comedian Michael Van Peel over sociale media en zijn zaalshow.</p>
+
       </div>
       <figure className="logo-figure">
         <img src="/brand/logo.png" alt="Logo van News From The Stage"/>
