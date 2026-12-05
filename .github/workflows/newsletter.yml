@@ -1,15 +1,15 @@
 name: Daily newsletter
 on:
   schedule:
+    # UTC times cover 08:07 and 08:37 in both Brussels summer and winter time.
+    # In winter the earliest checks wait until 08:07 Brussels time.
+    # Later checks can recover a missed or failed run.
+    - cron: '7 6 * * *'
+    - cron: '37 6 * * *'
+    - cron: '7 7 * * *'
+    - cron: '37 7 * * *'
     - cron: '7 8 * * *'
-      timezone: Europe/Brussels
-    # Reservecontroles als een geplande uitvoering niet start of faalt.
     - cron: '37 8 * * *'
-      timezone: Europe/Brussels
-    - cron: '7 9 * * *'
-      timezone: Europe/Brussels
-    - cron: '37 9 * * *'
-      timezone: Europe/Brussels
   workflow_dispatch:
     inputs:
       send_now:
