@@ -1,15 +1,8 @@
 name: Daily newsletter
 on:
   schedule:
-    # UTC times cover 08:07 and 08:37 in both Brussels summer and winter time.
-    # In winter the earliest checks wait until 08:07 Brussels time.
-    # Later checks can recover a missed or failed run.
-    - cron: '7 6 * * *'
-    - cron: '37 6 * * *'
-    - cron: '7 7 * * *'
-    - cron: '37 7 * * *'
-    - cron: '7 8 * * *'
-    - cron: '37 8 * * *'
+    # 09:00 Brussels in summer; the winter run waits until 09:00.
+    - cron: '0 7 * * *'
   workflow_dispatch:
     inputs:
       send_now:
@@ -35,7 +28,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.event.repository.default_branch }}
-      - name: Wait until 08:07 Brussels time
+      - name: Wait until 09:00 Brussels time and skip late starts
         if: github.event_name == 'schedule'
         run: |
           python scripts/newsletter_schedule_wait.py

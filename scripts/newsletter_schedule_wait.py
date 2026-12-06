@@ -4,7 +4,8 @@ import time as clock
 from zoneinfo import ZoneInfo
 
 BRUSSELS = ZoneInfo('Europe/Brussels')
-START = time(8, 7)
+START = time(9, 0)
+END = time(10, 0)
 MAX_WAIT = 5 * 60 * 60
 
 
@@ -23,13 +24,15 @@ def wait_until_start(now_fn=None, sleep_fn=None):
     deadline = start.timestamp() + MAX_WAIT
     while True:
         now = now_fn()
+        if now.astimezone(BRUSSELS).time().replace(tzinfo=None) >= END:
+            raise RuntimeError('Scheduled run is too late; send manually if needed.')
         remaining = wait_seconds(now)
         if remaining == 0:
             print('The Brussels sending window has started.')
             return
         if now.timestamp() >= deadline:
             raise RuntimeError('Waiting limit reached; no newsletter sent.')
-        print(f'Waiting for 08:07 Brussels time ({remaining} seconds remaining).', flush=True)
+        print(f'Waiting for 09:00 Brussels time ({remaining} seconds remaining).', flush=True)
         sleep_fn(min(remaining, 60))
 
 
