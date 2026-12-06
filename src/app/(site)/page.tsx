@@ -10,14 +10,16 @@ export default async function Home() {
   const featured = articles[0];
 
   return (
-    <main id="main">
+    <main id="main" className="editorial-home">
+      <div className="home-curtain" aria-hidden="true"><span>NEWS FROM THE STAGE</span></div>
+      <div className="home-intro"><span className="eyebrow">Het nieuws van op en rond het podium</span><h1>Laatste nieuws <span aria-hidden="true">✦</span></h1></div>
       <section className={showFiguresAndListings ? 'hero' : 'hero hero-without-stats'}>
         {featured && (
           <Link className="hero-art" href={`/artikelen/${featured.slug}`}>
             {featured.entry.image ? <img className="article-photo" src={featured.entry.image} alt="" /> : <StageArt kind={featured.entry.visual}/>}
-            <div className="hero-art-bottom">
+            <div className="hero-art-bottom"><span className="eyebrow">{featured.entry.fictional ? "Fictief voorbeeld" : "Uitgelicht"}</span>
               {featured.entry.fictional && <span className="pill">FICTIEF VOORBEELD</span>}
-              <h2>{featured.entry.title}</h2>
+              <h2>{featured.entry.title}</h2><p>{featured.entry.excerpt}</p>
               <span>{teksten.homeLeesArtikel} <b>↗</b></span>
             </div>
           </Link>
@@ -43,7 +45,7 @@ export default async function Home() {
 
         </div>
         <div className="article-grid">
-          {articles.map(article => <ArticleCard key={article.slug} article={article}/>)}
+          {articles.slice(1).map(article => <ArticleCard key={article.slug} article={article}/>)}
         </div>
       </section>
       <section className="section newsletter-signup"><h2>{teksten.homeNieuwsbriefTitel}</h2><p>{teksten.homeNieuwsbriefTekst}</p><Link className="button" href="/nieuwsbrief">{teksten.homeNieuwsbriefKnop} <span>↗</span></Link></section>
