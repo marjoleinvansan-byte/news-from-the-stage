@@ -26,14 +26,14 @@ export default async function Home() {
         <div className="broadway-stats-box">
           <span className="eyebrow">BROADWAY IN CIJFERS</span>
           <h2 id="broadway-heading">Een week op Broadway</h2>
-          <p className="broadway-stats-date">Week tot en met 22 november 2026</p>
+          <p className="broadway-stats-date">Week tot en met 29 november 2026</p>
           <dl className="broadway-stats-grid">
-            <div><dt>Producties</dt><dd>38</dd></div>
-            <div><dt>Bezoeken</dt><dd>313.587</dd></div>
-            <div><dt>Bruto ticketopbrengst</dt><dd>$ 40.374.391</dd></div>
+            <div><dt>Producties</dt><dd>37</dd></div>
+            <div><dt>Bezoeken</dt><dd>315.899</dd></div>
+            <div><dt>Bruto ticketopbrengst</dt><dd>$ 49.035.434</dd></div>
           </dl>
           <Link className="text-link" href="/cijfers">Meer theatercijfers ↗</Link>
-          <p className="broadway-stats-source">Bron: <a href="https://www.broadwayworld.com/article/Broadway-Grosses-Week-Ending-112226-20261124">BroadwayWorld</a>, op basis van cijfers van The Broadway League. Deze cijfers worden handmatig bijgewerkt.</p>
+          <p className="broadway-stats-source">Bron: <a href="https://www.broadwayworld.com/toronto/grosses.php">BroadwayWorld</a>, op basis van cijfers van The Broadway League. Deze cijfers worden handmatig bijgewerkt.</p>
         </div>
       </section>}
       </section>
