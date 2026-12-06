@@ -18,22 +18,22 @@ export default async function Home() {
             <div className="hero-art-bottom">
               {featured.entry.fictional && <span className="pill">FICTIEF VOORBEELD</span>}
               <h2>{featured.entry.title}</h2>
-              <span>Lees het artikel <b>↗</b></span>
+              <span>{teksten.homeLeesArtikel} <b>↗</b></span>
             </div>
           </Link>
         )}
       {showFiguresAndListings && <section className="broadway-stats" aria-labelledby="broadway-heading">
         <div className="broadway-stats-box">
-          <span className="eyebrow">BROADWAY IN CIJFERS</span>
-          <h2 id="broadway-heading">Een week op Broadway</h2>
-          <p className="broadway-stats-date">Week tot en met 29 november 2026</p>
+          <span className="eyebrow">{teksten.homeCijfersLabel}</span>
+          <h2 id="broadway-heading">{teksten.homeCijfersTitel}</h2>
+          <p className="broadway-stats-date">{teksten.homeCijfersPeriode}</p>
           <dl className="broadway-stats-grid">
-            <div><dt>Producties</dt><dd>37</dd></div>
-            <div><dt>Bezoeken</dt><dd>315.899</dd></div>
-            <div><dt>Bruto ticketopbrengst</dt><dd>$ 49.035.434</dd></div>
+            <div><dt>{teksten.homeCijfersProductiesLabel}</dt><dd>{teksten.homeCijfersProducties}</dd></div>
+            <div><dt>{teksten.homeCijfersBezoekenLabel}</dt><dd>{teksten.homeCijfersBezoeken}</dd></div>
+            <div><dt>{teksten.homeCijfersOpbrengstLabel}</dt><dd>{teksten.homeCijfersOpbrengst}</dd></div>
           </dl>
-          <Link className="text-link" href="/cijfers">Meer theatercijfers ↗</Link>
-          <p className="broadway-stats-source">Bron: <a href="https://www.broadwayworld.com/toronto/grosses.php">BroadwayWorld</a>, op basis van cijfers van The Broadway League. Deze cijfers worden handmatig bijgewerkt.</p>
+          <Link className="text-link" href="/cijfers">{teksten.homeCijfersLink} ↗</Link>
+          <p className="broadway-stats-source">Bron: <a href={teksten.homeCijfersBronUrl}>{teksten.homeCijfersBronNaam}</a>. {teksten.homeCijfersBronTekst}</p>
         </div>
       </section>}
       </section>
