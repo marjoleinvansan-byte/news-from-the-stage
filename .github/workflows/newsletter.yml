@@ -1,12 +1,17 @@
 name: Daily newsletter
 on:
   schedule:
-    # 09:00 Brussels in summer; the winter run waits until 09:00.
-    - cron: '0 7 * * *'
+    # 08:00 in summer, 07:00 in winter; wait until 08:00 Brussels.
+    - cron: '0 6 * * *'
   workflow_dispatch:
     inputs:
       send_now:
         description: 'Publiceer en verstuur nu naar de volledige Brevo-lijst'
+        type: boolean
+        default: false
+        required: true
+      automatic_backup:
+        description: 'Automatische reserveplanning'
         type: boolean
         default: false
         required: true
@@ -28,12 +33,12 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.event.repository.default_branch }}
-      - name: Wait until 09:00 Brussels time and skip late starts
-        if: github.event_name == 'schedule'
+      - name: Wait until 08:00 Brussels time and skip late starts
+        if: github.event_name == 'schedule' || inputs.automatic_backup
         run: |
-          python scripts/newsletter_schedule_wait.py
+          python scripts/newsletter_schedule_wait.py --prepare
       - name: Refresh latest data after waiting
-        if: github.event_name == 'schedule'
+        if: github.event_name == 'schedule' || inputs.automatic_backup
         run: git pull --ff-only origin "${{ github.event.repository.default_branch }}"
       - uses: actions/setup-python@v5
         with:
@@ -58,6 +63,14 @@ jobs:
       - name: Generate website edition
         if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.send_now)
         run: python newswatch.py --publish
+      - name: Wait until 09:00 Brussels time before publication and sending
+        if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.send_now)
+        run: |
+          if [[ "${{ github.event_name }}" == "schedule" || "${{ inputs.automatic_backup }}" == "true" ]]; then
+            python scripts/newsletter_schedule_wait.py
+          else
+            python scripts/newsletter_schedule_wait.py --manual
+          fi
       - name: Publish edition and trigger Vercel deployment
         if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.send_now)
         run: |

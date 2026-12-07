@@ -1,4 +1,4 @@
 {
   "framework": "nextjs",
-  "crons": [{ "path": "/api/newsletter-backup", "schedule": "0 8 * * *" }]
+  "crons": [{ "path": "/api/newsletter-backup", "schedule": "0 6 * * *" }]
 }
