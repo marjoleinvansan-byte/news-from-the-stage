@@ -42,5 +42,5 @@ if __name__ == '__main__':
     parser.add_argument('--prepare', action='store_true')
     parser.add_argument('--manual', action='store_true')
     args = parser.parse_args()
-    wait_until_start(target_time=time(8, 0) if args.prepare else START,
+    wait_until_start(target_time=time(6, 0) if args.prepare else START,
                      end_time=None if args.manual else END)
