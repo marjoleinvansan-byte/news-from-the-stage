@@ -1,8 +1,8 @@
 name: Daily newsletter
 on:
   schedule:
-    # 08:00 in summer, 07:00 in winter; wait until 08:00 Brussels.
-    - cron: '0 6 * * *'
+    # 07:53 in summer, 06:53 in winter; wait until 08:00 Brussels.
+    - cron: '53 5 * * *'
   workflow_dispatch:
     inputs:
       send_now:
