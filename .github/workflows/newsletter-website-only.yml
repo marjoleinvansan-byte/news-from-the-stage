@@ -1,4 +1,4 @@
-name: Publiceer editie van 7 december zonder verzending
+name: Publiceer editie van 8 december zonder verzending
 on:
   workflow_dispatch:
 permissions:
@@ -25,9 +25,9 @@ jobs:
           import json
           import newswatch
           now = datetime.now(timezone.utc)
-          if now.astimezone(newswatch.BRUSSELS).date().isoformat() != '2026-12-07':
-              raise SystemExit('Deze taak is uitsluitend voor de editie van 7 december 2026.')
-          path = newswatch.ROOT / 'content/newsletters/2026-12-07.json'
+          if now.astimezone(newswatch.BRUSSELS).date().isoformat() != '2026-12-08':
+              raise SystemExit('Deze taak is uitsluitend voor de editie van 8 december 2026.')
+          path = newswatch.ROOT / 'content/newsletters/2026-12-08.json'
           if path.exists():
               raise SystemExit('Er bestaat al een editie; geen wijzigingen gemaakt.')
           original_collect = newswatch.collect
@@ -43,6 +43,6 @@ jobs:
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add content/newsletters/2026-12-07.json
-          git commit -m 'Publish newsletter 2026-12-07'
+          git add content/newsletters/2026-12-08.json
+          git commit -m 'Publish newsletter 2026-12-08'
           git push origin HEAD:main
