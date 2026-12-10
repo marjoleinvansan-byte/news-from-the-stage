@@ -412,3 +412,9 @@ main > .newsletter-signup.section { max-width: 1296px; margin: 10px 5% 55px; pad
   .design3-story-image { width: 105px; height: 90px; }
   .design3-story h3 { font-size: 18px; }
 }
+
+
+/* Opening curtain */
+.home-curtain { animation-duration: 3s; }
+.home-curtain::before, .home-curtain::after { animation-duration: 2.4s; animation-delay: .6s; }
+.home-curtain .home-curtain-logo { position: absolute; z-index: 1; top: 50%; left: 50%; width: min(160px, 35vw); height: auto; transform: translate(-50%, -50%); border-radius: 8px; animation: home-curtain-label .4s .9s forwards; }
