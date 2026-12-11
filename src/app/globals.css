@@ -423,21 +423,48 @@ main > .newsletter-signup.section { max-width: 1296px; margin: 10px 5% 55px; pad
 @keyframes home-logo-left { 0% { transform: translate(-50%, -50%); } 35% { transform: translate(calc(-50% - 12.75vw), -50%) rotate(-1deg); } 70% { transform: translate(calc(-50% - 39.78vw), -50%) rotate(.6deg); } 100% { transform: translate(calc(-50% - 53.04vw), -50%); } }
 @keyframes home-logo-right { 0% { transform: translate(-50%, -50%); } 35% { transform: translate(calc(-50% + 12.75vw), -50%) rotate(1deg); } 70% { transform: translate(calc(-50% + 39.78vw), -50%) rotate(-.6deg); } 100% { transform: translate(calc(-50% + 53.04vw), -50%); } }
 
-/* Draped curtains: the centre parts first, then the fabric gathers at the sides. */
+/* Theatre curtain: each half and its half of the logo are drawn aside. */
 .home-curtain::before, .home-curtain::after {
   width: 51%;
-  background: repeating-linear-gradient(90deg, #210c39 0%, #46205e 7%, #754091 11%, #32114e 16%, #1d0a31 21%);
-  animation-timing-function: cubic-bezier(.45, 0, .28, 1);
+  background: repeating-linear-gradient(90deg, #220d37 0%, #341548 5%, #67367d 9%, #3b1951 14%, #210d35 20%);
+  animation-duration: 2.8s;
+  animation-delay: 1.2s;
+  animation-timing-function: ease-in-out;
+  animation-fill-mode: forwards;
 }
-.home-curtain::before { animation-name: home-drape-left; }
-.home-curtain::after { animation-name: home-drape-right; }
-@keyframes home-drape-left {
-  0% { clip-path: polygon(0 0, 100% 0, 100% 50%, 100% 100%, 0 100%); }
-  45% { clip-path: polygon(0 0, 84% 0, 55% 50%, 77% 100%, 0 100%); }
-  100% { clip-path: polygon(0 0, 39% 0, 12% 50%, 32% 100%, 0 100%); }
+.home-curtain::before { transform-origin: left center; animation-name: home-gather-left; }
+.home-curtain::after { transform-origin: right center; animation-name: home-gather-right; }
+@keyframes home-gather-left {
+  0% { transform: scaleX(1); clip-path: polygon(0 0,100% 0,100% 50%,100% 100%,0 100%); }
+  45% { transform: scaleX(.70); clip-path: polygon(0 0,100% 0,86% 50%,100% 100%,0 100%); }
+  100% { transform: scaleX(.22); clip-path: polygon(0 0,100% 0,68% 50%,100% 100%,0 100%); }
 }
-@keyframes home-drape-right {
-  0% { clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 0 50%); }
-  45% { clip-path: polygon(16% 0, 100% 0, 100% 100%, 23% 100%, 45% 50%); }
-  100% { clip-path: polygon(61% 0, 100% 0, 100% 100%, 68% 100%, 88% 50%); }
+@keyframes home-gather-right {
+  0% { transform: scaleX(1); clip-path: polygon(0 0,100% 0,100% 100%,0 100%,0 50%); }
+  45% { transform: scaleX(.70); clip-path: polygon(0 0,100% 0,100% 100%,0 100%,14% 50%); }
+  100% { transform: scaleX(.22); clip-path: polygon(0 0,100% 0,100% 100%,0 100%,32% 50%); }
 }
+.home-curtain { animation-duration: 4s; }
+.home-curtain .home-curtain-logo { animation-duration: 2.8s; animation-delay: 1.2s; }
+.home-curtain .home-curtain-logo-left { animation-name: home-gather-logo-left; }
+.home-curtain .home-curtain-logo-right { animation-name: home-gather-logo-right; }
+@keyframes home-gather-logo-left {
+  0% { transform: translate(-50%, -50%) scaleX(1); opacity: 1; }
+  45% { transform: translate(calc(-50% - 15.3vw), -50%) scaleX(.70); opacity: 1; }
+  88% { opacity: 1; }
+  100% { transform: translate(calc(-50% - 39.8vw), -50%) scaleX(.22); opacity: 0; }
+}
+@keyframes home-gather-logo-right {
+  0% { transform: translate(-50%, -50%) scaleX(1); opacity: 1; }
+  45% { transform: translate(calc(-50% + 15.3vw), -50%) scaleX(.70); opacity: 1; }
+  88% { opacity: 1; }
+  100% { transform: translate(calc(-50% + 39.8vw), -50%) scaleX(.22); opacity: 0; }
+}
+/* The logo is inside each panel, so it moves and gathers with the fabric. */
+.home-curtain::before, .home-curtain::after { display: none; }
+.home-curtain .curtain-panel { position:absolute; top:0; bottom:0; width:50.1%; overflow:hidden; background:repeating-linear-gradient(90deg,#220d37 0%,#341548 5%,#67367d 9%,#3b1951 14%,#210d35 20%); animation-duration:2.8s; animation-delay:1.2s; animation-timing-function:ease-in-out; animation-fill-mode:forwards; }
+.home-curtain .curtain-panel-left { left:0; transform-origin:left center; animation-name:home-gather-left; }
+.home-curtain .curtain-panel-right { right:0; transform-origin:right center; animation-name:home-gather-right; }
+.home-curtain .curtain-panel-logo { position:absolute; top:50%; width:min(160px,35vw); height:auto; max-width:none; transform:translate(-50%,-50%); }
+.home-curtain .curtain-panel-left .curtain-panel-logo { left:100%; }
+.home-curtain .curtain-panel-right .curtain-panel-logo { left:0; }

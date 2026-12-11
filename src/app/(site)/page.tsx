@@ -15,7 +15,7 @@ export default async function Home() {
   const shows = brussels.voorstellingen.map(show => ({...show, dates: show.speeldata.filter(date => date.datum >= today && date.datum <= '2027-01-31').sort((a,b) => a.datum.localeCompare(b.datum))})).filter(show => show.dates.length).sort((a,b) => a.dates[0].datum.localeCompare(b.dates[0].datum)).slice(0,3);
 
   return <main id="main" className="editorial-home">
-    <div className="home-curtain" aria-hidden="true"><img className="home-curtain-logo home-curtain-logo-left" src="/brand/logo.png" alt="" /><img className="home-curtain-logo home-curtain-logo-right" src="/brand/logo.png" alt="" /></div>
+    <div className="home-curtain" aria-hidden="true"><div className="curtain-panel curtain-panel-left"><img className="curtain-panel-logo" src="/brand/logo.png" alt="" /></div><div className="curtain-panel curtain-panel-right"><img className="curtain-panel-logo" src="/brand/logo.png" alt="" /></div></div>
     <div className="home-intro"><span className="eyebrow">Het nieuws van op en rond het podium</span><h1>Laatste nieuws <span aria-hidden="true">✦</span></h1><p>Van Vlaanderen tot ver daarbuiten.</p></div>
     {featured && <article className="design3-feature">
       <Link className="design3-feature-image" href={`/artikelen/${featured.slug}`} aria-label={featured.entry.title}>
