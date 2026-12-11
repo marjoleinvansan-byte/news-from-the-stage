@@ -1,6 +1,6 @@
 {
   "gecontroleerd_op": "2026-11-24",
-  "opgehaald_op": "2026-12-10T22:41:23.726735+00:00",
+  "opgehaald_op": "2026-12-11T23:29:05.001740+00:00",
   "bron": "agenda.brussels / visit.brussels",
   "voorstellingen": [
     {
@@ -180,6 +180,36 @@
         }
       ],
       "bronlink": "https://tickets.vgc.be/ticketingActivity/subscribe/ESS2627_familietheater1403"
+    },
+    {
+      "id": "5700029913",
+      "ids": [
+        "5700029913"
+      ],
+      "titel": "Mission Bonheur - Spectacle musical inclusif",
+      "locatie": "CC Ukkel",
+      "gemeente": "Ukkel",
+      "postcode": "1180",
+      "adres": "Rodestraat, 47",
+      "speeldata": [
+        {
+          "datum": "2027-03-18",
+          "aanvang": "20:00:00"
+        },
+        {
+          "datum": "2027-03-19",
+          "aanvang": "20:00:00"
+        },
+        {
+          "datum": "2027-03-20",
+          "aanvang": "20:00:00"
+        },
+        {
+          "datum": "2027-03-21",
+          "aanvang": "16:00:00"
+        }
+      ],
+      "bronlink": "https://visit.brussels/nl/visitors/agenda/event-detail.5700029913"
     },
     {
       "id": "593302",
