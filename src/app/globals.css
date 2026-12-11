@@ -417,4 +417,8 @@ main > .newsletter-signup.section { max-width: 1296px; margin: 10px 5% 55px; pad
 /* Opening curtain */
 .home-curtain { animation-duration: 3s; }
 .home-curtain::before, .home-curtain::after { animation-duration: 2.4s; animation-delay: .6s; }
-.home-curtain .home-curtain-logo { position: absolute; z-index: 1; top: 50%; left: 50%; width: min(160px, 35vw); height: auto; transform: translate(-50%, -50%); border-radius: 8px; animation: home-curtain-label .4s .9s forwards; }
+.home-curtain .home-curtain-logo { position: absolute; z-index: 1; top: 50%; left: 50%; width: min(160px, 35vw); height: auto; transform: translate(-50%, -50%); border-radius: 8px; animation-duration: 2.4s; animation-delay: .6s; animation-timing-function: ease-in-out; animation-fill-mode: forwards; }
+.home-curtain .home-curtain-logo-left { clip-path: inset(0 50% 0 0); animation-name: home-logo-left; }
+.home-curtain .home-curtain-logo-right { clip-path: inset(0 0 0 50%); animation-name: home-logo-right; }
+@keyframes home-logo-left { to { transform: translate(calc(-50% - 53.04vw), -50%); } }
+@keyframes home-logo-right { to { transform: translate(calc(-50% + 53.04vw), -50%); } }
