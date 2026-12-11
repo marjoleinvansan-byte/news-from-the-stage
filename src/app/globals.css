@@ -422,3 +422,22 @@ main > .newsletter-signup.section { max-width: 1296px; margin: 10px 5% 55px; pad
 .home-curtain .home-curtain-logo-right { clip-path: inset(0 0 0 50%); animation-name: home-logo-right; }
 @keyframes home-logo-left { 0% { transform: translate(-50%, -50%); } 35% { transform: translate(calc(-50% - 12.75vw), -50%) rotate(-1deg); } 70% { transform: translate(calc(-50% - 39.78vw), -50%) rotate(.6deg); } 100% { transform: translate(calc(-50% - 53.04vw), -50%); } }
 @keyframes home-logo-right { 0% { transform: translate(-50%, -50%); } 35% { transform: translate(calc(-50% + 12.75vw), -50%) rotate(1deg); } 70% { transform: translate(calc(-50% + 39.78vw), -50%) rotate(-.6deg); } 100% { transform: translate(calc(-50% + 53.04vw), -50%); } }
+
+/* Draped curtains: the centre parts first, then the fabric gathers at the sides. */
+.home-curtain::before, .home-curtain::after {
+  width: 51%;
+  background: repeating-linear-gradient(90deg, #210c39 0%, #46205e 7%, #754091 11%, #32114e 16%, #1d0a31 21%);
+  animation-timing-function: cubic-bezier(.45, 0, .28, 1);
+}
+.home-curtain::before { animation-name: home-drape-left; }
+.home-curtain::after { animation-name: home-drape-right; }
+@keyframes home-drape-left {
+  0% { clip-path: polygon(0 0, 100% 0, 100% 50%, 100% 100%, 0 100%); }
+  45% { clip-path: polygon(0 0, 84% 0, 55% 50%, 77% 100%, 0 100%); }
+  100% { clip-path: polygon(0 0, 39% 0, 12% 50%, 32% 100%, 0 100%); }
+}
+@keyframes home-drape-right {
+  0% { clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 0 50%); }
+  45% { clip-path: polygon(16% 0, 100% 0, 100% 100%, 23% 100%, 45% 50%); }
+  100% { clip-path: polygon(61% 0, 100% 0, 100% 100%, 68% 100%, 88% 50%); }
+}
