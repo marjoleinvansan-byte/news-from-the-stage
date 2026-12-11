@@ -1,0 +1,53 @@
+name: Proef Gemini illustratie
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  beeldproef:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Genereer testillustratie
+        run: |
+          python - <<'PY'
+          import os, json, base64
+          from pathlib import Path
+          from urllib.request import Request, urlopen
+          from urllib.error import HTTPError
+          key = os.environ.get('GEMINI_API_KEY', '').strip()
+          if not key:
+              raise SystemExit('GEMINI_API_KEY ontbreekt')
+          prompt = 'Maak een originele horizontale illustratie van een leeg theaterpodium met gordijnen en warm licht. Geen tekst, logos of herkenbare personen. Duidelijk een illustratie, geen foto.'
+          body = {'contents': [{'parts': [{'text': prompt}]}], 'generationConfig': {'responseModalities': ['IMAGE']}}
+          req = Request('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-image:generateContent', data=json.dumps(body).encode(), headers={'Content-Type':'application/json','x-goog-api-key':key})
+          try:
+              with urlopen(req, timeout=120) as response:
+                  result = json.loads(response.read(20000000))
+          except HTTPError as error:
+              raise SystemExit(f'Gemini gaf HTTP {error.code}; controleer modeltoegang en quota') from None
+          for candidate in result.get('candidates', []):
+              for part in candidate.get('content', {}).get('parts', []):
+                  image = part.get('inlineData', part.get('inline_data', {}))
+                  if image.get('mimeType', image.get('mime_type')) == 'image/png':
+                      data = base64.b64decode(image['data'], validate=True)
+                      if not data.startswith(bytes.fromhex('89504e470d0a1a0a')):
+                          raise SystemExit('Antwoord is geen geldige PNG')
+                      out = Path('beeldproef'); out.mkdir(exist_ok=True)
+                      (out / 'illustratie.png').write_bytes(data)
+                      (out / 'beeldvermelding.txt').write_text('AI-gegenereerde illustratie met Gemini', encoding='utf-8')
+                      print('Illustratie gemaakt; niets gepubliceerd of verzonden.')
+                      raise SystemExit(0)
+          raise SystemExit('Gemini gaf geen PNG terug')
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gemini-beeldproef
+          path: beeldproef/
+          if-no-files-found: error
+          retention-days: 7
