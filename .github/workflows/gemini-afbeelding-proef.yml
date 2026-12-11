@@ -30,7 +30,13 @@ jobs:
               with urlopen(req, timeout=120) as response:
                   result = json.loads(response.read(20000000))
           except HTTPError as error:
-              raise SystemExit(f'Gemini gaf HTTP {error.code}; controleer modeltoegang en quota') from None
+              details = json.loads(error.read()).get('error', {}).get('details', [])
+              for detail in details:
+                  for violation in detail.get('violations', []):
+                      print('Quotum:', str(violation.get('quotaId', 'onbekend'))[:160], 'waarde:', str(violation.get('quotaValue', 'onbekend'))[:20])
+                  if 'retryDelay' in detail:
+                      print('Opnieuw proberen na:', str(detail['retryDelay'])[:20])
+              raise SystemExit(f'Gemini gaf HTTP {error.code}') from None
           for candidate in result.get('candidates', []):
               for part in candidate.get('content', {}).get('parts', []):
                   image = part.get('inlineData', part.get('inline_data', {}))
