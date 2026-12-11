@@ -296,7 +296,9 @@ def summarize(candidates, include_overview=False):
         )
         feedback = None
         previous_feedback = []
+        skip_item = False
         for attempt in range(3):
+            reason = None
             retry_prompt = one_prompt if not previous_feedback else (
                 one_prompt + '\nEerdere versies werden afgewezen om deze redenen: '
                 + '; '.join(previous_feedback)
@@ -364,9 +366,15 @@ def summarize(candidates, include_overview=False):
                     feedback += ': ' + plain(detail)[:400]
             context = f"{plain(original['source'])[:80]} / {plain(original['title'])[:200]}"
             if attempt == 2:
+                if reason == 'herhaling':
+                    print(f'Bericht overgeslagen na drie pogingen ({context}): {feedback}', file=sys.stderr)
+                    skip_item = True
+                    break
                 raise ValueError(f'Bericht afgewezen na drie pogingen ({context}): {feedback}')
             previous_feedback.append(feedback)
             print(f'Bericht opnieuw schrijven ({context}): {feedback}', file=sys.stderr)
+        if skip_item:
+            continue
         item = {'title': translated.strip(), 'url': original['url'], 'source': original['source'], 'summary': summary.strip()}
         items.append(item)
     overview = None
@@ -396,6 +404,8 @@ def prepare(output, now):
         print('Edition already exists; reusing it.')
         return
     items, overview = summarize(collect(now), include_overview=True)
+    if not items:
+        raise ValueError('Geen gecontroleerde nieuwsberichten; editie niet aangemaakt.')
     edition = {'date': now.astimezone(BRUSSELS).date().isoformat(), 'generatedAt': now.isoformat(), 'items': items}
     if overview:
         edition['overview'] = overview

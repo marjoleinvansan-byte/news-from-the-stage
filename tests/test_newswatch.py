@@ -67,12 +67,25 @@ class NewsletterTests(unittest.TestCase):
         self.assertIn('getal staat niet', calls.call_args_list[2].args[1])
         self.assertEqual(items[0]['summary'], good['summary'])
 
-    def test_review_rejection_reports_specific_reason(self):
-        choice = {'title_nl': 'Een première', 'summary': 'Een voorstelling gaat in première.'}
-        responses = [{'ids': [0]}, choice, {'accepted': False, 'reason': 'herhaling'}, {'repeated': True}, choice, {'accepted': False, 'reason': 'herhaling'}, {'repeated': True}, choice, {'accepted': False, 'reason': 'herhaling'}, {'repeated': True}]
-        with patch.dict(os.environ, {'GEMINI_MODEL': 'test'}), patch.object(news, 'gemini_json', side_effect=responses):
-            with self.assertRaisesRegex(ValueError, 'Voorbeeldbron / Een première.*herhaling'):
-                news.summarize([self.candidate()])
+    def test_repeated_item_is_skipped_and_other_item_is_checked(self):
+        first = self.candidate()
+        second = {**first, 'id': 1, 'title': 'Een nieuw toneelstuk'}
+        bad = {'title_nl': 'Een première', 'summary': 'Een première. Het is een première.'}
+        good = {'title_nl': 'Een nieuw toneelstuk', 'summary': 'Een voorstelling gaat in première.'}
+        rejected = {'accepted': False, 'reason': 'herhaling', 'detail': 'De zinnen herhalen elkaar.'}
+        responses = [{'ids': [0, 1]}] + [bad, rejected, {'repeated': True}] * 3 + [good, {'accepted': True}]
+        with patch.dict(os.environ, {'GEMINI_MODEL': 'test'}), patch.object(news, 'gemini_json', side_effect=responses), patch('sys.stderr', new_callable=io.StringIO) as log:
+            items = news.summarize([first, second])
+        self.assertEqual(len(items), 1)
+        self.assertEqual(items[0]['title'], good['title_nl'])
+        self.assertIn('overgeslagen', log.getvalue())
+
+    def test_empty_edition_is_not_written(self):
+        with tempfile.TemporaryDirectory() as directory, patch.object(news, 'collect', return_value=[]), patch.object(news, 'summarize', return_value=([], None)):
+            output = Path(directory) / 'preview.json'
+            with self.assertRaisesRegex(ValueError, 'Geen gecontroleerde nieuwsberichten'):
+                news.prepare(output, datetime(2026, 12, 11, tzinfo=timezone.utc))
+            self.assertFalse(output.exists())
 
     def test_repetition_feedback_gives_details_to_next_attempt(self):
         choice = {'title_nl': 'Een première', 'summary': 'Een première. Het is een première.'}
