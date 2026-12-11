@@ -1,0 +1,18 @@
+.seasonal { position: fixed; inset: 0; z-index: 18; pointer-events: none; overflow: hidden; }
+.seasonal-confetti { position: absolute; inset: 0; opacity: .48; }
+.seasonal-confetti span { position: absolute; top: -40px; font-size: clamp(13px, 1.4vw, 21px); animation: seasonal-fall 18s linear infinite; }
+.seasonal--winter, .seasonal--christmas { color: #806bb7; }
+.seasonal--spring { color: #a64c82; }
+.seasonal--summer { color: #ed8c39; }
+.seasonal--autumn { color: #b65b21; }
+.seasonal--valentine { color: #cf4c80; }
+.seasonal--easter { color: #995ec9; }
+.seasonal--newyear { color: #e3a924; }
+.seasonal-lights { position: absolute; top: 0; left: 0; right: 0; display: flex; justify-content: space-around; border-top: 2px solid #3c2751; }
+.seasonal-lights i { width: 7px; height: 11px; border-radius: 50%; background: #ffbf54; box-shadow: 0 0 8px #ffae57; }
+.seasonal-lights i:nth-child(3n) { background: #c3a2ff; box-shadow: 0 0 8px #a37aff; }
+.seasonal-lights i:nth-child(3n + 1) { background: #ff7e7e; box-shadow: 0 0 8px #ff7e7e; }
+.seasonal-greeting { position: absolute; top: 5px; right: 12px; background: #341452; color: white; border-radius: 0 0 10px 10px; padding: 5px 10px; font-size: 12px; font-weight: 700; }
+@keyframes seasonal-fall { from { transform: translate3d(0, -5vh, 0) rotate(0deg); } to { transform: translate3d(24px, 110vh, 0) rotate(280deg); } }
+@media (prefers-reduced-motion: reduce) { .seasonal-confetti { display: none; } }
+@media (max-width: 600px) { .seasonal-confetti span:nth-child(even), .seasonal-lights i:nth-child(even) { display: none; } }
