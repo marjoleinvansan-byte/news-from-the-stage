@@ -1,26 +1,8 @@
 {
   "gecontroleerd_op": "2026-11-24",
-  "opgehaald_op": "2026-12-12T22:09:22.885363+00:00",
+  "opgehaald_op": "2026-12-13T21:33:52.385913+00:00",
   "bron": "agenda.brussels / visit.brussels",
   "voorstellingen": [
-    {
-      "id": "5700029563",
-      "ids": [
-        "5700029563"
-      ],
-      "titel": "Feest bib Joske: Muzikaal verteltheater en boekenverkoop",
-      "locatie": "Bib Joske",
-      "gemeente": "Sint-Joost-Ten-Node",
-      "postcode": "1210",
-      "adres": "Grensstraat, 2",
-      "speeldata": [
-        {
-          "datum": "2026-12-12",
-          "aanvang": "11:00:00"
-        }
-      ],
-      "bronlink": "https://visit.brussels/nl/visitors/agenda/event-detail.5700029563"
-    },
     {
       "id": "597770",
       "ids": [
