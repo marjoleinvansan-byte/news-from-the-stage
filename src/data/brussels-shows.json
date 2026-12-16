@@ -1,6 +1,6 @@
 {
   "gecontroleerd_op": "2026-11-24",
-  "opgehaald_op": "2026-12-15T01:40:42.283946+00:00",
+  "opgehaald_op": "2026-12-16T02:19:28.135780+00:00",
   "bron": "agenda.brussels / visit.brussels",
   "voorstellingen": [
     {
@@ -69,6 +69,24 @@
       ],
       "bronlink": "https://allezgo.be/theatres-et-spectacles/entre-nous-comedie-musicale-improvisee/",
       "opmerking": "Data en uren zijn nog niet rechtstreeks bij de zaal bevestigd."
+    },
+    {
+      "id": "5700029990",
+      "ids": [
+        "5700029990"
+      ],
+      "titel": "Les 10 ans du Théâtre CreaNova - No Women's Land",
+      "locatie": "Théâtre CreaNova",
+      "gemeente": "Sint-Gillis",
+      "postcode": "1060",
+      "adres": "rue de la victoire , 96 / 1060",
+      "speeldata": [
+        {
+          "datum": "2027-01-16",
+          "aanvang": "18:00:00"
+        }
+      ],
+      "bronlink": "https://visit.brussels/nl/visitors/agenda/event-detail.5700029990"
     },
     {
       "id": "5700029365",
@@ -144,6 +162,68 @@
         }
       ],
       "bronlink": "https://www.theatrenational.be/fr/activities/4680-i-m-fine-o-tatiana-frolova-knam-theatre"
+    },
+    {
+      "id": "5700029991",
+      "ids": [
+        "5700029991"
+      ],
+      "titel": "Les 10 ans du Théâtre CreaNova - Derrière la porte",
+      "locatie": "Théâtre CreaNova",
+      "gemeente": "Sint-Gillis",
+      "postcode": "1060",
+      "adres": "rue de la victoire , 96 / 1060",
+      "speeldata": [
+        {
+          "datum": "2027-02-07",
+          "aanvang": "11:00:00"
+        },
+        {
+          "datum": "2027-02-07",
+          "aanvang": "16:00:00"
+        }
+      ],
+      "bronlink": "https://visit.brussels/nl/visitors/agenda/event-detail.5700029991"
+    },
+    {
+      "id": "5700029992",
+      "ids": [
+        "5700029992"
+      ],
+      "titel": "Les 10 ans du Théâtre CreaNova - Une époque formidable",
+      "locatie": "Théâtre CreaNova",
+      "gemeente": "Sint-Gillis",
+      "postcode": "1060",
+      "adres": "rue de la victoire , 96 / 1060",
+      "speeldata": [
+        {
+          "datum": "2027-02-16",
+          "aanvang": "10:00:00"
+        },
+        {
+          "datum": "2027-02-17",
+          "aanvang": "19:00:00"
+        }
+      ],
+      "bronlink": "https://visit.brussels/nl/visitors/agenda/event-detail.5700029992"
+    },
+    {
+      "id": "5700029993",
+      "ids": [
+        "5700029993"
+      ],
+      "titel": "Les 10 ans du Théâtre CreaNova - Classement sans suite",
+      "locatie": "Théâtre CreaNova",
+      "gemeente": "Sint-Gillis",
+      "postcode": "1060",
+      "adres": "rue de la victoire , 96 / 1060",
+      "speeldata": [
+        {
+          "datum": "2027-03-14",
+          "aanvang": "18:00:00"
+        }
+      ],
+      "bronlink": "https://visit.brussels/nl/visitors/agenda/event-detail.5700029993"
     },
     {
       "id": "594792",
@@ -229,6 +309,28 @@
       ],
       "bronlink": "https://archipel19.be/produit/crime-chatiment/",
       "opmerking": "De zaal vermeldt een tegenstrijdige weekdag bij de datum; controleer voor je vertrekt."
+    },
+    {
+      "id": "5700029995",
+      "ids": [
+        "5700029995"
+      ],
+      "titel": "Les 10 ans du Théâtre CreaNova - Pousser les Murs",
+      "locatie": "Théâtre CreaNova",
+      "gemeente": "Sint-Gillis",
+      "postcode": "1060",
+      "adres": "rue de la victoire , 96 / 1060",
+      "speeldata": [
+        {
+          "datum": "2027-04-09",
+          "aanvang": "19:30:00"
+        },
+        {
+          "datum": "2027-04-11",
+          "aanvang": "16:00:00"
+        }
+      ],
+      "bronlink": "https://visit.brussels/nl/visitors/agenda/event-detail.5700029995"
     },
     {
       "id": "591966",
