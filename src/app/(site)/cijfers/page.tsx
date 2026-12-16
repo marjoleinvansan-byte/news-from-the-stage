@@ -6,11 +6,11 @@ import { showFiguresAndListings } from '@/lib/visibility';
 export const metadata = { title: 'Theater in cijfers' };
 
 const topGrosses = [
-  ['Hamilton', '$ 3.039.502'],
-  ['Other Desert Cities', '$ 2.562.632'],
-  ['Much Ado About Nothing', '$ 2.073.288'],
-  ['The Lion King', '$ 1.936.616'],
-  ['Harry Potter and the Cursed Child', '$ 1.699.842'],
+  ['Hamilton', '$ 3.234.330'],
+  ['Other Desert Cities', '$ 2.744.835'],
+  ['Much Ado About Nothing', '$ 2.249.575'],
+  ['Harry Potter and the Cursed Child', '$ 2.209.484'],
+  ['The Lion King', '$ 2.150.951'],
 ];
 const longRuns = [
   ['The Phantom of the Opera', '13.981'],
@@ -31,7 +31,7 @@ export default function Cijfers() {
       <h2 id="weekly-heading">{teksten.cijfersWeekTitel}</h2>
       <p>{teksten.cijfersWeekTekst}</p>
       <ol className="figures-list">{topGrosses.map(([title, value]) => <li key={title}><span>{title}</span><strong>{value}</strong></li>)}</ol>
-      <p className="figures-source">Bron: <a href="https://www.broadwayworld.com/article/Broadway-Grosses-Week-Ending-112226-20261124">BroadwayWorld</a>, op basis van cijfers van The Broadway League.</p>
+      <p className="figures-source">Bron: <a href="https://www.broadwayworld.com/article/Broadway-Grosses-Week-Ending-121326-20261215">BroadwayWorld</a>, op basis van cijfers van The Broadway League.</p>
     </section>
     <section className="figures-panel" aria-labelledby="long-heading">
       <h2 id="long-heading">{teksten.cijfersLangTitel}</h2>
