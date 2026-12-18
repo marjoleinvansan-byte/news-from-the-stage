@@ -39,12 +39,6 @@ export default function Cijfers() {
       <ol className="figures-list">{longRuns.map(([title, value]) => <li key={title}><span>{title}</span><strong>{value}</strong></li>)}</ol>
       <p className="figures-source">Bron: <a href="https://www.broadwayworld.com/article/A-Guide-to-Broadways-Longest-Running-Shows-of-All-Time-20190713">BroadwayWorld</a>.</p>
     </section>
-    <section className="figures-panel" aria-labelledby="audience-heading">
-      <h2 id="audience-heading">{teksten.cijfersPubliekTitel}</h2>
-      <p><strong>17,6 miljoen bezoeken</strong> aan West End-theaters in 2025. Bron: <a href="https://www.akauk.com/our-key-takeaways-from-the-society-of-london-theatre-2026-report/">AKA</a>, over het rapport van SOLT en UK Theatre.</p>
-      <p><strong>89%</strong> van de volwassenen in het Vlaamse Gewest nam in het najaar van 2025 deel aan minstens één van elf onderzochte culturele activiteiten. Die omvatten meer dan theater. Bron: <a href="https://www.vlaanderen.be/statistiek-vlaanderen/cultuur-en-vrije-tijd/cultuurparticipatie">Statistiek Vlaanderen</a>.</p>
-      <p>{teksten.cijfersVergelijking}</p>
-    </section>
     <Link className="text-link" href="/">← Terug naar de homepage</Link>
   </main>;
 }
