@@ -1,6 +1,6 @@
 import teksten from '../../../../content/paginateksten.json';
 import data from '../../../../content/over-ons.json';
-const about: { marjolein?: string; thorben?: string } = data;
+const about: { marjolein?: string; thorben?: string; thorbenFoto?: string | null } = data;
 
 export const metadata = { title: 'Over ons' };
 
@@ -19,8 +19,13 @@ export default function About() {
                     <p>{about.marjolein} Als je meer van mijn werk wilt lezen, ga dan naar mijn <a href="https://marjoleinvansan.wordpress.com/">journalistiek portfolio</a>.</p>
           </div>
         </div>
-        <h3>Thorben D’Haens</h3>
-        {about.thorben && <p>{about.thorben}</p>}
+        <div className="about-person">
+          {about.thorbenFoto && <img className="about-portrait" src={about.thorbenFoto} alt="Thorben D’Haens"/>}
+          <div>
+            <h3>Thorben D’Haens</h3>
+            {about.thorben && <p>{about.thorben}</p>}
+          </div>
+        </div>
 
       </div>
       <figure className="logo-figure">

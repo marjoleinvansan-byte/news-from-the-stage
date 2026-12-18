@@ -66,6 +66,7 @@ export default config({
     schema: {
       marjolein: fields.text({ label: 'Tekst Marjolein', multiline: true }),
       thorben: fields.text({ label: 'Tekst Thorben', multiline: true }),
+      thorbenFoto: fields.image({ label: 'Foto Thorben', description: 'Upload hier een foto van Thorben.', directory: 'public/images/authors', publicPath: '/images/authors/' }),
     },
   }) },
   collections: { artikelen: collection({
