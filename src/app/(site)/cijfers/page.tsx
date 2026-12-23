@@ -14,9 +14,9 @@ const topGrosses = [
 ];
 const longRuns = [
   ['The Phantom of the Opera', '13.981'],
-  ['Chicago (revival)', '11.768'],
-  ['The Lion King', '11.394'],
-  ['Wicked', '8.931'],
+  ['Chicago (revival)', '11.856'],
+  ['The Lion King', '11.481'],
+  ['Wicked', '9.019'],
   ['Cats', '7.485'],
 ];
 
@@ -37,7 +37,7 @@ export default function Cijfers() {
       <h2 id="long-heading">{teksten.cijfersLangTitel}</h2>
       <p>{teksten.cijfersLangTekst}</p>
       <ol className="figures-list">{longRuns.map(([title, value]) => <li key={title}><span>{title}</span><strong>{value}</strong></li>)}</ol>
-      <p className="figures-source">Bron: <a href="https://www.broadwayworld.com/article/A-Guide-to-Broadways-Longest-Running-Shows-of-All-Time-20190713">BroadwayWorld</a>.</p>
+      <p className="figures-source">Bron: <a href="https://news.frombroadway.com/post/longest-running-broadway-shows">News From Broadway</a>, op basis van cijfers van Playbill.</p>
     </section>
     <Link className="text-link" href="/">← Terug naar de homepage</Link>
   </main>;
