@@ -437,12 +437,12 @@ main > .newsletter-signup.section { max-width: 1296px; margin: 10px 5% 55px; pad
 @keyframes home-gather-left {
   0% { transform: scaleX(1); clip-path: polygon(0 0,100% 0,100% 50%,100% 100%,0 100%); }
   45% { transform: scaleX(.70); clip-path: polygon(0 0,100% 0,86% 50%,100% 100%,0 100%); }
-  100% { transform: scaleX(.22); clip-path: polygon(0 0,100% 0,68% 50%,100% 100%,0 100%); }
+  100% { transform: scaleX(0); clip-path: polygon(0 0,100% 0,68% 50%,100% 100%,0 100%); }
 }
 @keyframes home-gather-right {
   0% { transform: scaleX(1); clip-path: polygon(0 0,100% 0,100% 100%,0 100%,0 50%); }
   45% { transform: scaleX(.70); clip-path: polygon(0 0,100% 0,100% 100%,0 100%,14% 50%); }
-  100% { transform: scaleX(.22); clip-path: polygon(0 0,100% 0,100% 100%,0 100%,32% 50%); }
+  100% { transform: scaleX(0); clip-path: polygon(0 0,100% 0,100% 100%,0 100%,32% 50%); }
 }
 .home-curtain { animation-duration: 4s; }
 .home-curtain .home-curtain-logo { animation-duration: 2.8s; animation-delay: 1.2s; }
