@@ -51,10 +51,20 @@ class NewsletterTests(unittest.TestCase):
                     news.summarize([self.candidate()])
                 call.assert_called_once()
 
-    def test_individual_summary_failure_stops_edition(self):
+    def test_individual_summary_failure_is_skipped(self):
         with patch.dict(os.environ, {'GEMINI_MODEL': 'test'}), patch.object(news, 'gemini_json', side_effect=[{'ids': [0]}, {'summary': '<bad>'}, {'summary': '<bad>'}, {'summary': '<bad>'}]):
-            with self.assertRaisesRegex(ValueError, 'Voorbeeldbron / Een première.*kop'):
-                news.summarize([self.candidate()])
+            self.assertEqual(news.summarize([self.candidate()]), [])
+
+    def test_rejected_item_does_not_block_another_checked_item(self):
+        first = self.candidate()
+        second = {**first, 'id': 1, 'title': 'Een nieuw toneelstuk'}
+        bad = {'title_nl': 'Een première', 'summary': 'Een onjuiste samenvatting.'}
+        rejected = {'accepted': False, 'reason': 'taal', 'detail': 'Onnatuurlijke formulering.'}
+        good = {'title_nl': 'Een nieuw toneelstuk', 'summary': 'Een voorstelling gaat in première.'}
+        responses = [{'ids': [0, 1]}] + [bad, rejected] * 3 + [good, {'accepted': True}]
+        with patch.dict(os.environ, {'GEMINI_MODEL': 'test'}), patch.object(news, 'gemini_json', side_effect=responses):
+            items = news.summarize([first, second])
+        self.assertEqual([item['title'] for item in items], ['Een nieuw toneelstuk'])
 
     def test_numeric_rejection_logs_source_reason_and_sends_feedback(self):
         candidate = {**self.candidate(), 'title': 'Billy Crystal speelt 860'}

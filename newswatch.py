@@ -366,11 +366,9 @@ def summarize(candidates, include_overview=False):
                     feedback += ': ' + plain(detail)[:400]
             context = f"{plain(original['source'])[:80]} / {plain(original['title'])[:200]}"
             if attempt == 2:
-                if reason == 'herhaling':
-                    print(f'Bericht overgeslagen na drie pogingen ({context}): {feedback}', file=sys.stderr)
-                    skip_item = True
-                    break
-                raise ValueError(f'Bericht afgewezen na drie pogingen ({context}): {feedback}')
+                print(f'Bericht overgeslagen na drie pogingen ({context}): {feedback}', file=sys.stderr)
+                skip_item = True
+                break
             previous_feedback.append(feedback)
             print(f'Bericht opnieuw schrijven ({context}): {feedback}', file=sys.stderr)
         if skip_item:

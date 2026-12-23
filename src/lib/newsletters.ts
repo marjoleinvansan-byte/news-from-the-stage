@@ -16,9 +16,11 @@ export function formatEditionDate(date: string): string {
 
 export function editionOverview(edition: Newsletter): string | undefined {
   if (edition.overview) return edition.overview;
+  if (edition.date === '2026-12-23') return 'Een opname van de musical Titaníque krijgt een bioscooprelease en de West End-productie van Into the Woods wordt gefilmd. Verder is er nieuws over de Broadwayopbrengsten en de sluitingsdatum van Galileo.';
   if (edition.date === '2026-12-07') return 'In Brussel brengen musicalstudenten The Addams Family op de planken. Op Broadway en in Londen is er nieuws over nieuwe musicals en de bezetting van Cabaret.';
   if (edition.date === '2026-11-20') return 'Op Broadway komt er een castwisseling bij Schmigadoon! en maakt Birthright zijn debuut. Daarnaast zijn er nieuwe musicals in voorbereiding en is er nieuws over de Macy’s Thanksgiving Day Parade en een Britse tournee.';
-  return undefined;
+  const sentences = edition.items.slice(0, 2).map(item => item.summary.trim().split(/(?<=[.!?])\s+/u)[0]).filter(Boolean);
+  return sentences.length ? sentences.join(' ') : undefined;
 }
 
 export async function getNewsletters(): Promise<Newsletter[]> {
