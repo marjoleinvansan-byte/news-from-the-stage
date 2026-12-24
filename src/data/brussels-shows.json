@@ -1,6 +1,6 @@
 {
   "gecontroleerd_op": "2026-11-24",
-  "opgehaald_op": "2026-12-23T13:47:38.166694+00:00",
+  "opgehaald_op": "2026-12-24T13:51:36.864546+00:00",
   "bron": "agenda.brussels / visit.brussels",
   "voorstellingen": [
     {
@@ -172,6 +172,36 @@
         }
       ],
       "bronlink": "https://www.theatrenational.be/fr/activities/4680-i-m-fine-o-tatiana-frolova-knam-theatre"
+    },
+    {
+      "id": "5700030275",
+      "ids": [
+        "5700030275"
+      ],
+      "titel": "\"Le retour de Richard 3 par le train de 9h24\" par les Capricieux du Théâtre",
+      "locatie": "CC Oudergem",
+      "gemeente": "Oudergem",
+      "postcode": "1160",
+      "adres": "Vorstlaan, 183",
+      "speeldata": [
+        {
+          "datum": "2027-02-03",
+          "aanvang": "20:00:00"
+        },
+        {
+          "datum": "2027-02-04",
+          "aanvang": "20:00:00"
+        },
+        {
+          "datum": "2027-02-05",
+          "aanvang": "20:00:00"
+        },
+        {
+          "datum": "2027-02-06",
+          "aanvang": "19:00:00"
+        }
+      ],
+      "bronlink": "https://visit.brussels/nl/visitors/agenda/event-detail.5700030275"
     },
     {
       "id": "5700029991",
