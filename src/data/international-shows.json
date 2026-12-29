@@ -1,5 +1,5 @@
 {
-  "gecontroleerd_op": "2026-11-24",
+  "gecontroleerd_op": "2026-12-29",
   "steden": [
     {
       "naam": "Londen · West End",
@@ -11,15 +11,15 @@
           "locatie": "Apollo Victoria Theatre",
           "periode": "Bij controle te boeken tot 30 mei 2027",
           "zichtbaar_tot": "2027-05-30",
-          "bronlink": "https://officiallondontheatre.com/news/20-years-of-wicked-in-the-west-end/"
+          "bronlink": "https://www.theapollovictoria.com/shows/wicked"
         },
         {
           "titel": "The Lion King",
           "soort": "Musical",
           "locatie": "Lyceum Theatre",
-          "periode": "Bij controle te boeken tot 25 juli 2027",
-          "zichtbaar_tot": "2027-07-25",
-          "bronlink": "https://officiallondontheatre.com/show/disneys-the-lion-king-92712/"
+          "periode": "Bij controle te boeken tot 19 december 2027",
+          "zichtbaar_tot": "2027-12-19",
+          "bronlink": "https://www.thelyceumtheatre.com/whats-on"
         },
         {
           "titel": "Les Misérables",
@@ -27,7 +27,7 @@
           "locatie": "Sondheim Theatre",
           "periode": "Bij controle te boeken tot 2 oktober 2027",
           "zichtbaar_tot": "2027-10-02",
-          "bronlink": "https://london.lesmis.com/faqs/"
+          "bronlink": "https://london.lesmis.com/ticket-information/"
         }
       ]
     },
