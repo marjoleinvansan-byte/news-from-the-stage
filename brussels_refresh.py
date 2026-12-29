@@ -65,6 +65,18 @@ def website_snapshot(shows, previous, today, retrieved_at):
     output = []
     for show in shows:
         record = {key: show.get(key) for key in ('id', 'ids', 'titel', 'locatie', 'gemeente', 'postcode', 'adres', 'speeldata', 'bronlink')}
+        # Extra performance checked with the theatre on 29 December 2026.
+        # Never apply it to a changed venue, title, conflicting time or event.
+        if (str(record['id']) == '5700029990'
+                and 'no women\'s land' in (record['titel'] or '').lower()
+                and record['locatie'] == 'Théâtre CreaNova'
+                and record['gemeente'] == 'Sint-Gillis' and record['postcode'] == '1060'
+                and today.isoformat() <= '2027-01-17'
+                and any(d.get('datum') == '2027-01-16' and d.get('aanvang') == '18:00:00' for d in record['speeldata'])
+                and not any(d.get('datum') == '2027-01-17' for d in record['speeldata'])):
+            record['speeldata'] = sorted([*record['speeldata'], {'datum': '2027-01-17', 'aanvang': '18:00:00'}],
+                                         key=lambda d: (d['datum'], d.get('aanvang') or ''))
+            record['bronlink'] = 'https://www.theatrecreanova.be/programmation/'
         # Only retain reviewed details when the venue and future performances
         # still match. Changed information always comes from the latest API.
         matches = [old_by_id.get(str(identifier)) for identifier in show.get('ids', [show['id']])]

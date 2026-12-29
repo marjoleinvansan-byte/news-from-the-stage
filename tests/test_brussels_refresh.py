@@ -66,6 +66,20 @@ class RefreshTests(unittest.TestCase):
             refresh.write_snapshot(path, {'voorstellingen': [self.show]})
             self.assertEqual(json.loads(path.read_text(encoding='utf8'))['voorstellingen'][0]['id'], '1')
 
+    def test_verified_extra_performance_survives_refresh_but_not_changed_data(self):
+        show = dict(self.show, id='5700029990', ids=['5700029990'],
+                    titel="Les 10 ans du Théâtre CreaNova - No Women's Land",
+                    locatie='Théâtre CreaNova', gemeente='Sint-Gillis', postcode='1060',
+                    speeldata=[{'datum': '2027-01-16', 'aanvang': '18:00:00'}])
+        def result(item):
+            return refresh.website_snapshot([item], {'voorstellingen': []}, self.today, '2026-12-29T10:00:00Z')['voorstellingen'][0]
+        item = result(show)
+        self.assertIn({'datum': '2027-01-17', 'aanvang': '18:00:00'}, item['speeldata'])
+        self.assertEqual(item['bronlink'], 'https://www.theatrecreanova.be/programmation/')
+        self.assertEqual(len(result(dict(show, locatie='Een andere zaal'))['speeldata']), 1)
+        conflicting = dict(show, speeldata=[*show['speeldata'], {'datum': '2027-01-17', 'aanvang': '19:00:00'}])
+        self.assertNotIn({'datum': '2027-01-17', 'aanvang': '18:00:00'}, result(conflicting)['speeldata'])
+
 
 if __name__ == '__main__':
     unittest.main()
