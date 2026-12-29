@@ -71,34 +71,6 @@
       "bronlink": "https://visit.brussels/nl/visitors/agenda/event-detail.5700029990"
     },
     {
-      "id": "5700030254",
-      "ids": [
-        "5700030254",
-        "5700030255",
-        "5700030256"
-      ],
-      "titel": "Met BOp vzw: Theaterateliers met Maud Goddeeris",
-      "locatie": "Brussels Ouderenplatform vzw (BOp vzw)",
-      "gemeente": "Brussel",
-      "postcode": "1000",
-      "adres": "Zaterdagplein",
-      "speeldata": [
-        {
-          "datum": "2027-01-18",
-          "aanvang": "14:00:00"
-        },
-        {
-          "datum": "2027-01-25",
-          "aanvang": "14:00:00"
-        },
-        {
-          "datum": "2027-02-15",
-          "aanvang": "14:00:00"
-        }
-      ],
-      "bronlink": "https://visit.brussels/nl/visitors/agenda/event-detail.5700030254"
-    },
-    {
       "id": "5700029365",
       "ids": [
         "5700029365"

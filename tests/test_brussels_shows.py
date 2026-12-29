@@ -24,6 +24,7 @@ class BrusselsShowsTests(unittest.TestCase):
 
     def test_courses_cancelled_and_old_are_excluded(self):
         self.assertIsNone(shows.event_record(self.event('Musical Theatre Youth - Ages 10 - 12'), date(2026, 11, 24)))
+        self.assertIsNone(shows.event_record(self.event('Met BOp vzw: Theaterateliers met Maud Goddeeris'), date(2026, 11, 24)))
         cancelled = self.event()
         cancelled['dates']['is_canceled'] = True
         self.assertIsNone(shows.event_record(cancelled, date(2026, 11, 24)))
